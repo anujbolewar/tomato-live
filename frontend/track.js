@@ -95,3 +95,12 @@ document.querySelector("form").onsubmit = async (e) => {
     await new Promise((r) => setTimeout(r, 2000));
   }
 };
+
+if (location.hash === "#demo") {
+  const session = JSON.parse(sessionStorage.getItem("tomato:ride") || "null");
+  if (session) {
+    $("oid").value = session.id;
+    $("token").value = session.token;
+    document.querySelector("form").requestSubmit();
+  }
+}

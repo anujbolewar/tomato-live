@@ -7,3 +7,8 @@ __pycache__/
 *.pyc
 node_modules/
 frontend/config.js
+frontend/dashboard.js
+frontend/inter.woff2
+frontend/inter-license.txt
+.netlify/
+frontend/icon-license.txt

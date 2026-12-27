@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Tomato Live · Order tracking</title>
+  <link rel="icon" href="/tomato.svg" /><style>
+    @font-face {
+      font-family: Inter;
+      src: url(inter.woff2);
+      font-display: swap;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f7f9;
+      color: #182029;
+      font:
+        15px Inter,
+        system-ui,
+        sans-serif;
+    }
+    main,
+    header {
+      max-width: 1030px;
+      margin: auto;
+      padding: 24px;
+    }
+    header,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header {
+      border-bottom: 1px solid #dcded6;
+    }
+    strong {
+      font-size: 23px;
+      letter-spacing: -1px;
+    }
+    b,
+    a {
+      color: #da3725;
+    }
+    a {
+      font-weight: 600;
+    }
+    h1 {
+      font-size: clamp(29px, 4vw, 40px);
+      letter-spacing: -0.055em;
+      line-height: 1;
+      margin: 28px 0;
+    }
+    form,
+    section {
+      background: white;
+      border: 1px solid #dfdfd6;
+      border-radius: 15px;
+      padding: 24px;
+    }
+    form {
+      display: flex;
+      gap: 15px;
+      align-items: end;
+      flex-wrap: wrap;
+    }
+    label {
+      flex: 1;
+      min-width: 180px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    input,
+    button {
+      font: inherit;
+      border-radius: 10px;
+      padding: 14px;
+      border: 1px solid #d4d6cf;
+      width: 100%;
+      margin-top: 8px;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 650;
+      background: #e83d28;
+      color: white;
+      border: 0;
+      width: auto;
+      font-size: 14px;
+    }
+    button:disabled {
+      opacity: 0.48;
+      cursor: default;
+    }
+    article {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+    p,
+    small {
+      color: #54645c;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+    h2 {
+      font-size: 24px;
+      letter-spacing: -0.03em;
+    }
+    #eta {
+      font-size: 48px;
+      letter-spacing: -2px;
+    }
+    #badge {
+      background: #edf2eb;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+    }
+    ol {
+      padding: 0;
+      list-style: none;
+    }
+    li {
+      padding: 10px 0;
+      color: #77817b;
+    }
+    li:before {
+      content: "○";
+      margin-right: 12px;
+    }
+    .done {
+      color: #156141;
+      font-weight: bold;
+    }
+    .done:before {
+      content: "●";
+    }
+    section button {
+      background: #edf2eb;
+      color: #205440;
+    }
+    svg {
+      width: 100%;
+      margin: 20px 0;
+      border-radius: 12px;
+      background: #f6f7f9;
+    }
+    #pin {
+      transition:
+        cx 1s,
+        cy 1s;
+    }
+    footer {
+      margin: 16px 0;
+    }
+    @media (max-width: 710px) {
+      article {
+        grid-template-columns: 1fr;
+      }
+      main {
+        padding: 12px;
+      }
+      label {
+        flex-basis: 100%;
+      }
+    }
+  </style>
+  <header>
+    <a href="/" style="text-decoration: none">← Dashboard</a
+    ><a id="docs">API docs ↗</a>
+  </header>
+  <main>
+    <h1>Track your order</h1>
+    <form>
+      <label
+        >Order ID<input id="oid" required placeholder="Paste order ID" /></label
+      ><label
+        >Customer token<input
+          type="password"
+          autocomplete="off"
+          id="token"
+          required
+          placeholder="Paste JWT" /></label
+      ><button>Start tracking</button>
+    </form>
+    <article>
+      <section>
+        <div class="row">
+          <small>ESTIMATED ARRIVAL</small><span id="badge">Disconnected</span>
+        </div>
+        <div id="eta">—</div>
+        <svg
+          viewBox="0 0 400 170"
+          aria-label="Relative rider and delivery positions"
+        >
+          <defs>
+            <pattern
+              id="grid"
+              width="25"
+              height="25"
+              patternUnits="userSpaceOnUse"
+            >
+              <path d="M25 0H0V25" stroke="#dfdfd6" fill="none" />
+            </pattern>
+          </defs>
+          <rect width="400" height="170" fill="url(#grid)" />
+          <g id="plot" visibility="hidden">
+            <path
+              id="line"
+              stroke="#235740"
+              stroke-dasharray="5 4"
+              fill="none"
+              stroke-width="2"
+            />
+            <circle cx="200" cy="85" r="7" fill="#235740" />
+            <text x="210" y="80" fill="#235740" font-size="12">Home</text>
+            <circle
+              id="pin"
+              fill="#cf4126"
+              stroke="white"
+              stroke-width="3"
+              r="10"
+            />
+          </g>
+        </svg>
+        <small id="coords"
+          >The rider’s last position will appear here after assignment.</small
+        >
+      </section>
+      <section>
+        <h2 id="state">Order progress</h2>
+        <ol></ol>
+        <small id="info">Enter your order details to connect.</small>
+      </section>
+    </article>
+    <footer>
+      <section>
+        <strong>Order support</strong><br /><button disabled>
+          Where is my order?
+        </button>
+        <button disabled>Why is it late?</button>
+        <p id="answer" aria-live="polite"></p>
+      </section>
+    </footer>
+  </main>
+  <script src="config.js"></script>
+  <script src="track.js"></script>
+</html>

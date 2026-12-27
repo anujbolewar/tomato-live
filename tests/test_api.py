@@ -221,3 +221,79 @@ def test_rate_limit():
             for _ in range(31)
         ]
         assert codes == [404] * 30 + [429]
+
+
+def test_shared_route():
+    with httpx.Client(base_url=URL, timeout=18) as c:
+        near = {"lat": random.uniform(-30, 30), "lng": -95.0}
+        group = result(
+            c.post(
+                "/eval/actors",
+                json=dict(
+                    customers=2, riders=2, restaurants=1, near=near, rider_capacity=2
+                ),
+            )
+        )
+        rider, other = group["riders"]
+        shop = group["restaurants"][0]
+        prefix = "/riders/" + rider["id"]
+        orders = {}
+
+        def status(oid, actor, state):
+            return result(
+                c.post(
+                    "/orders/" + oid + "/status",
+                    headers=auth(actor),
+                    json={"status": state},
+                )
+            )
+
+        for i, buyer in enumerate(group["customers"]):
+            order = result(
+                c.post(
+                    "/orders",
+                    headers={**auth(buyer), "Idempotency-Key": key()},
+                    json=dict(
+                        restaurant_id=shop["id"],
+                        total=100,
+                        delivery_location={**near, "lng": -94.99 + i * 0.001},
+                    ),
+                )
+            )
+            result(c.post("/payments/webhook", **signed(order)))
+            oid = order["id"]
+            orders[oid] = buyer
+            status(oid, shop, "ACCEPTED")
+            status(oid, shop, "READY")
+        result(c.post(prefix + "/location", headers=auth(rider), json=near))
+        for _ in range(30):
+            offers = result(c.get(prefix + "/offers", headers=auth(rider)))["offers"]
+            if len(offers) == 2:
+                break
+            time.sleep(0.25)
+        assert len(offers) == 2
+        assert any(f["decision"]["plan"] for f in offers)
+        for f in offers:
+            result(
+                c.post(
+                    prefix + "/offers/" + f["offer_id"] + "/accept", headers=auth(rider)
+                )
+            )
+        assert c.get(prefix + "/route", headers=auth(other)).status_code == 403
+        route = result(c.get(prefix + "/route", headers=auth(rider)))["plan"]
+        assert set(route["pickups"]) == set(orders)
+        assert route["drops"] == list(orders)
+        for oid in route["pickups"]:
+            status(oid, rider, "PICKED_UP")
+        snapshots = [
+            result(c.get("/orders/" + oid, headers=auth(buyer)))
+            for oid, buyer in orders.items()
+        ]
+        assert [s["drop_sequence"] for s in snapshots] == [1, 2]
+        assert snapshots[0]["eta_seconds"] < snapshots[1]["eta_seconds"]
+        for oid in route["drops"]:
+            status(oid, rider, "DELIVERED")
+        assert result(c.get(prefix + "/route", headers=auth(rider))) == {
+            "plan": None,
+            "orders": [],
+        }

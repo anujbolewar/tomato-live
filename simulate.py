@@ -96,7 +96,11 @@ async def simulate(n):
                     "/orders",
                     headers={**auth(user), "Idempotency-Key": key()},
                     json=dict(
-                        total=2500, restaurant_id=shop["id"], delivery_location=near
+                        total=2500,
+                        restaurant_id=shop["id"],
+                        delivery_location=dict(
+                            lat=near["lat"] + 0.012, lng=near["lng"] + 0.0001 * (j % 10)
+                        ),
                     ),
                 )
             )

@@ -361,7 +361,7 @@ async def offers(id: str, u=Depends(roles("rider"))):
         return {
             "offers": await (
                 await c.execute(
-                    "SELECT offer_id,order_id,expires_at FROM offers WHERE rider_id=%s AND state='OPEN' AND expires_at>clock_timestamp() ORDER BY expires_at",
+                    "SELECT offer_id,order_id,expires_at,decision FROM offers WHERE rider_id=%s AND state='OPEN' AND expires_at>clock_timestamp() ORDER BY expires_at",
                     (id,),
                 )
             ).fetchall()
@@ -404,3 +404,19 @@ async def ask(body: m.Question, u=Depends(roles("customer", "admin"))):
     await limit("support:" + u["sub"], 30)
     async with pool.connection() as c:
         return await support.ask(c, body.order_id, body.question, u, fail)
+
+
+@app.get("/api/riders/{id}/route")
+async def route(id: str, u=Depends(roles("rider"))):
+    owner(u, id)
+    async with pool.connection() as c:
+        plan = await dispatch.route(c, id)
+        stops = await (
+            await c.execute(
+                """SELECT o.id,o.status,s.lat AS pickup_lat,s.lng AS pickup_lng,
+        o.lat AS drop_lat,o.lng AS drop_lng FROM orders o JOIN actors s ON o.restaurant_id=s.id
+        WHERE o.rider_id=%s AND o.status IN ('READY','PICKED_UP') ORDER BY o.changed,o.id""",
+                (id,),
+            )
+        ).fetchall()
+        return {"plan": plan, "orders": stops}

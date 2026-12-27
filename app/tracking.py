@@ -6,6 +6,7 @@ from collections import defaultdict
 
 import psycopg
 
+from .dispatch import route
 from .db import one, pool, url
 
 listeners = defaultdict(set)
@@ -68,6 +69,12 @@ async def snapshot(c, oid, user, fail):
             o["eta_seconds"] = math.ceil(distance * 180) + (
                 120 if o["status"] == "READY" else 0
             )
+            plan = await route(c, o["rider_id"])
+            if plan and oid in plan["drops"]:
+                position = plan["drops"].index(oid)
+                metres = plan["total_m" if position else "first_m"]
+                o["eta_seconds"] = math.ceil(metres * 0.18) + 120 * len(plan["pickups"])
+                o["drop_sequence"] = position + 1
     if o["status"] == "DELIVERED":
         o["eta_seconds"] = 0
     return o

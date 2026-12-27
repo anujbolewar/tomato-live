@@ -58,3 +58,21 @@ async def accept(c, rid, fid, fail):
     )
     await notify(c, o["id"])
     return o["id"]
+
+
+async def route(c, rid):
+    """Replan from current position after acceptance, pickup or cancellation."""
+    rows = await (
+        await c.execute(
+            """SELECT id,status FROM orders WHERE rider_id=%s AND status IN ('READY','PICKED_UP')
+           ORDER BY changed,id LIMIT 3""",
+            (rid,),
+        )
+    ).fetchall()
+    if len(rows) != 2:
+        return None
+    return (
+        await one(
+            c, "SELECT pair_plan(%s,%s,%s) AS plan", rid, rows[0]["id"], rows[1]["id"]
+        )
+    )["plan"]

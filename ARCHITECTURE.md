@@ -48,3 +48,19 @@ See [schema.sql](app/schema.sql) for the constraints and indexes. All times used
 - **Tracking.** Hosted SSE reads snapshots once per second per open stream. Local mode also uses LISTEN/NOTIFY. Reconnects receive current state without historical replay. At high subscriber counts a dedicated fan-out service would reduce database reads. ETA uses straight-line distance at 20 km/h and adds two minutes before pickup. Offline riders lack a current ETA.
 - **Support.** A local classifier chooses one of two intents. The authorized snapshot supplies status and location. Delay classification reports the recorded stage. No traffic provider or promised delivery time is available.
 - **Evaluation boundary.** Public actor issuance and a shared signing fixture allow scripted tests. Only use synthetic data. A production rollout needs private provider credentials, authenticated enrollment, a price catalog, refunds and sustained load testing. A short burst cannot establish all-day throughput or availability.
+
+## Two-order routing and surge
+
+For each due job, the database compares unreserved READY orders and recently active riders with spare slots within 5 km of pickup. When demand exceeds the number of eligible riders the worker expands the search by 50%. A wait of at least 30 seconds also expands it and permits independent capacity sharing. Older jobs receive a bounded scheduling preference. A rider must still be online, within the current radius and below capacity. No finite wait is guaranteed without available riders.
+
+The worker considers the nearest 16 eligible candidates. For a rider with one READY assignment or reservation, the planner compares both pickup orders and both drop orders. It chooses the shortest of the four paths that collect both meals before either drop. It rejects pickup gaps over 900 m, detours above 1,200 m, extra route length above 1,800 m and savings below 100 m. Savings compare two separate trips from the same rider position. This heuristic cannot guarantee a fleet-wide optimum.
+
+The score starts with pickup distance in metres. A compatible batch adds 20% of the extra route length and subtracts half the savings, capped at 250 m normally or 900 m during surge. Independent capacity sharing after the wait threshold adds 500 m. The lowest score wins. A negative score is a preference, never a physical distance. Offer metadata records the decision at matching time. Actual assignment still goes through the locked acceptance transaction.
+
+The rider endpoint recomputes the route from the latest position and removes completed pickups. Customer ETA uses the distance through their drop plus two minutes per pending pickup. Customers cannot see other customers' destinations. The stop sequence is advisory, with the order state machine enforcing pickup before delivery for each order.
+
+## Dashboard isolation
+
+The load endpoint uses an advisory transaction lock for admission, a single active job and a rolling hourly cap. It wakes a key-protected Netlify background function. The worker opens a direct PostgreSQL connection and creates temporary copies of actors, orders, offers and jobs. Temporary tables take precedence within this session, and workload writes explicitly target pg_temp. The worker calls the production dispatch_one function, simulates accepting valid offers and moves riders through the selected stops. Counts and generated paths are saved in public.lab_runs for polling and replay. A disconnected browser can rejoin. A run with no update for two minutes is reported as failed.
+
+The hosted workload counts duplicate assignments across dispatch waves. The Python simulator independently races acceptance requests through HTTP. CI tests both workloads and checks that temporary sessions leave the public order count unchanged.

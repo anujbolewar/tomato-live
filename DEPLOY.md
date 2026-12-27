@@ -39,3 +39,7 @@ python demo.py
 ```
 
 Open /track.html and paste the printed values into the Netlify tracker. Alternatively, use Place order on the dashboard and follow the restaurant and rider controls to create a separate delivery without the CLI. Confirm movement, support answers and delivery. Inspect Netlify function logs if no offer appears. Check remaining credits before running `ORDERS=300 python simulate.py` against a clean deployment. Submit the GitHub URL, API origin, docs URL and tracker URL. After evaluation disable EVAL_ENABLED, rotate keys, disable the scheduled check and remove disposable data.
+
+## Load testing dashboard
+
+Apply the latest app/schema.sql first and deploy the updated API. The Netlify worker needs the direct database connection, permission to create temporary tables, the same WORKER_KEY and the built-in URL environment variable. The dashboard calls the same-origin load and load-background functions. Open /load and verify a run. Manual deployment archives may omit the MP4 because the build restores its pinned public copy and verifies its digest. Keep the other files in frontend/video.

@@ -1,8 +1,10 @@
 # Tomato Live
 
-[![Watch one delivery from checkout to drop-off, 1 minute 38 seconds](frontend/video/preview.gif)](https://tomato-live-anujbolewar.netlify.app/walkthrough)
+[![Watch delivery and load testing, 2 minutes 22 seconds](frontend/video/preview.gif)](https://tomato-live-anujbolewar.netlify.app/walkthrough)
 
 **[Watch with sound and captions](https://tomato-live-anujbolewar.netlify.app/walkthrough)** · [MP4](frontend/video/Tomato-Live.mp4) · [Subtitles](frontend/video/Tomato-Live.srt) · [Matching API events](frontend/video/Tomato-Live-events.json) · [Try it live](https://tomato-live-anujbolewar.netlify.app/)
+
+**[Run 200 or 300 orders](https://tomato-live-anujbolewar.netlify.app/load)** · [Watch the load chapter at 1:38](https://tomato-live-anujbolewar.netlify.app/walkthrough#load) · [API documentation](https://tomato-live-api-anuj.vercel.app/docs)
 
 The recording follows order #452F28E2 on the deployed service. Payment and coordinates are synthetic. The edit condenses waits, including two expired offers before the recorded acceptance. The event log preserves the original sequence.
 
@@ -17,6 +19,21 @@ FastAPI order service, PostgreSQL queue and spatial index, authenticated live tr
 [Swagger UI](https://tomato-live-api-anuj.vercel.app/docs) · [Dispatch dashboard](https://tomato-live-anujbolewar.netlify.app) · [Customer tracker](https://tomato-live-anujbolewar.netlify.app/track.html) · [Health check](https://tomato-live-api-anuj.vercel.app/health) · [OpenAPI JSON](https://tomato-live-api-anuj.vercel.app/openapi.json)
 
 API origin is `https://tomato-live-api-anuj.vercel.app`. Use synthetic data only. This public sandbox accepts the evaluation payment key. Hosting is on Vercel Hobby, Netlify Free and Neon Free. Cold starts and usage limits apply.
+
+### Run the dispatch workload
+
+1. Open [Load testing](https://tomato-live-anujbolewar.netlify.app/load) and select **Run 200 orders** or **Run 300 orders**. A Netlify background function starts 100 simulated riders at capacity two across four zones. Another visitor during a run joins the same test.
+2. Watch waiting orders versus eligible riders. Toggle initial and current pressure. Choose a rider and wave to inspect the two pickups, two deliveries, score, estimated savings and detour. Animated markers illustrate the generated routes. The chart uses observed counts.
+3. Use **Replay** or **Download JSON** after completion. Refreshing opens the most recent shared run. The public sandbox allows twelve starts per rolling hour. Older results are pruned on a later run after 48 hours.
+
+| Hosted dispatch workload | Time including movement | Paired routes | Peak load | Duplicate assignments |
+| --- | ---: | ---: | ---: | ---: |
+| [200 orders](frontend/video/run-200.json) | 11.21 s | 100 | 2 | 0 |
+| [300 orders](frontend/video/run-300.json) | 16.55 s | 150 | 2 | 0 |
+
+These scenarios start at READY and deliberately group compatible destinations. The worker uses the deployed SQL matching function with session-local tables, simulated acceptance and accelerated movement. Each session discards its synthetic actors and orders. The separately stored report contains generated IDs and measurements. The results do not predict real delivery times or typical batch rates.
+
+**Full API verification** uses [simulate.py](simulate.py) against a running backend. It includes JWTs, idempotent creation, signed payments, five-second rider updates, concurrent acceptance and final ownership checks. [GitHub CI](https://github.com/anujbolewar/tomato-live/actions/runs/52125424390) completed this 300-order test in 18.50 seconds on its own PostgreSQL instance. The previous public API benchmark below predates route scoring.
 
 ### Test logins
 
@@ -39,7 +56,7 @@ Admin credentials stay private. The API walkthrough below shows how to issue a l
 | M5–M6 | Authenticated SSE, ETA, signed mock payments and replay rejection |
 | M7 | Two support intents, authorized order lookup and operational delay classification |
 | G1–G2 | Concurrent acceptance tests and a configurable simulator with 200 orders and 100 riders by default |
-| Bonus | Shared rate limits on actor creation and support. Riders can carry two orders at capacity two. Route batching and surge weighting are not implemented. |
+| Bonus | Shared rate limits on actor creation and support. Riders can carry two orders at capacity two. The dispatcher optimizes paired pickups and drop-offs, expands the search under pressure and weights compatible batches. |
 
 ### AI usage log
 
@@ -47,7 +64,7 @@ Admin credentials stay private. The API walkthrough below shows how to issue a l
 | --- | --- |
 | Development | Codex assisted with architecture, implementation, tests, documentation and deployment. Verification included PostgreSQL integration tests, hosted API calls and browser walkthroughs. |
 | Runtime | A local scikit-learn classifier selects the intent. The tools `snapshot` and `classify_delay` provide authorized facts and a stage label. The API reports both in `tools_called`. No external LLM, AWS credentials or paid inference is required. |
-| Walkthrough | AI speech reads a scripted description of captured browser screens. Captions and the exported activity log accompany the recording. The load-test figure comes from a separate simulator run. |
+| Walkthrough | AI speech reads a scripted description of captured browser screens. Captions and the exported activity log accompany the recording. The original load-test figure comes from a separate API simulator run. The final chapter is an animation of the exported dashboard measurements. |
 
 ### Follow one live delivery
 
@@ -112,6 +129,7 @@ Use JSON and `Authorization: Bearer <token>` except for health, docs, actor crea
 4. Provider POST `/api/payments/webhook` with `{"id":"evt_1","type":"payment.succeeded","data":{"order_id":"...","amount":15900}}`. Sign exact bytes as in [signed()](simulate.py). Header `X-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret, timestamp + "." + raw body)>`. A five-minute freshness check and constant-time comparison precede parsing. Unique event and order IDs prevent replay. Duplicates return 409 without repeating effects. Success sets paid.
 5. Restaurant POST `/api/orders/{id}/status` with `{"status":"ACCEPTED"}`, then READY. The assigned rider sends PICKED_UP then DELIVERED. Admin can execute legal transitions. Customers can cancel PLACED orders. Restaurant and admin can cancel until pickup. CANCELLED and DELIVERED are terminal. Cancellation closes pending offers and releases capacity. Refunds are outside this mock.
 6. Rider GET `/api/riders/{id}/offers` returns an offers array with offer_id, order_id and expires_at. POST `/api/riders/{id}/offers/{offerId}/accept` with no body. Assignment preserves READY until pickup.
+   Each offer includes a decision with pickup distance, local demand, eligible riders, radius, score and proposed plan. Rider GET `/api/riders/{id}/route` returns assigned orders and the current two-order plan. The plan is null for a single order or an empty route. After each stop, fetch the route again. Customer snapshots disclose only their own drop sequence and ETA.
 7. GET `/api/orders/{id}` returns a snapshot for involved actors and admins. Customer or admin GET `/api/orders/{id}/track` streams full JSON snapshots in SSE data frames. Reconnect for current state. The dashboard uses streaming fetch so credentials stay out of URLs.
 8. Customer or admin POST `/api/support/ask` with `{"order_id":"...","question":"Why is it late?"}`. A local character TF-IDF and linear SVM classifier selects location or delay intent. Python tool calls fetch an authorized snapshot and classify operational stage. Templates render recorded facts. The stage is a triage label, never proof of traffic or a confirmed cause. Fixed windows allow 30 support calls per subject and 60 actor provisioning calls globally per minute.
 
@@ -124,9 +142,9 @@ curl -N -H "Authorization: Bearer $CUSTOMER_TOKEN" "http://localhost:8123/api/or
 - **Idempotency** uses a unique customer/key pair and canonical request hash. Concurrent inserts converge on one order. Different input under the same key returns 409.
 - **Queue safety** comes from committing READY and the job together. No matching runs in the order endpoint. The worker locks a due order with FOR UPDATE SKIP LOCKED, then locks an eligible rider and rechecks active orders plus unexpired reservations. Workers may skip a busy candidate. A partial unique index permits one open offer per order. Accept locks order then rider, checks capacity again and atomically updates offer, assignment and queue. Use READ COMMITTED. Load counts READY and PICKED_UP assignments.
 - **Timeout** uses database time even if the worker is down. At 30 seconds a late accept returns 409. The next pass excludes that rider for another 30 seconds. With no candidates it retries every second. Crashes roll back incomplete transactions. The durable job survives.
-- **Location** stores one row per rider. A partial GiST index narrows the search with an Earth bounding box before exact distance ranking within 5 km. Silence for 60 seconds excludes a rider without a cleanup scan. At 100 riders expect 20 writes/s. Monitor WAL, index churn and autovacuum before scaling. For a larger fleet partition by city and isolate hot coordinates from actor identity.
+- **Location** stores one row per rider. A partial GiST index narrows the search with an Earth bounding box before exact distance ranking within 5 km, expanding to 7.5 km under pressure or after 30 seconds. Silence for 60 seconds excludes a rider without a cleanup scan. At 100 riders expect 20 writes/s. Monitor WAL, index churn and autovacuum before scaling. For a larger fleet partition by city and isolate hot coordinates from actor identity.
 - **Tracking** uses PostgreSQL LISTEN/NOTIFY locally plus five-second refresh. Hosted SSE reads once a second without session listeners. ETA assumes straight-line travel at 20 km/h via pickup with a two-minute buffer before pickup. Offline or unassigned riders have no ETA. The diagram shows relative position without road routing.
-- **Scope** includes capacity sharing and rate limiting. Route optimization and surge weighting remain future work. For sustained city traffic use permanent workers, a dedicated stream gateway, a load-tested database and real identity and payment services.
+- **Scope** includes capacity sharing and rate limiting. The two-order planner uses spherical distance. Road travel time, traffic and multi-vehicle optimization are outside this evaluation. For sustained city traffic use permanent workers, a dedicated stream gateway, a load-tested database and real identity and payment services.
 
 ## Verification
 
@@ -134,6 +152,7 @@ With the server running and the same environment loaded, run these separately on
 
 ```sh
 python -m pytest -q
+node tests/lab.mjs
 python simulate.py
 ORDERS=300 python simulate.py
 ```

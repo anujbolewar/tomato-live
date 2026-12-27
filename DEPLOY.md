@@ -38,4 +38,4 @@ export WEBHOOK_SECRET=whsec_aiopen_r2_test
 python demo.py
 ```
 
-Open /track.html and paste the printed values into the Netlify tracker. Alternatively, use Run API demo on the dashboard to create a separate delivery without the CLI. Confirm movement, support answers and delivery. Inspect Netlify function logs if no offer appears. Check remaining credits before running `ORDERS=300 python simulate.py` against a clean deployment. Submit the GitHub URL, API origin, docs URL and tracker URL. After evaluation disable EVAL_ENABLED, rotate keys, disable the scheduled check and remove disposable data.
+Open /track.html and paste the printed values into the Netlify tracker. Alternatively, use Place order on the dashboard and follow the restaurant and rider controls to create a separate delivery without the CLI. Confirm movement, support answers and delivery. Inspect Netlify function logs if no offer appears. Check remaining credits before running `ORDERS=300 python simulate.py` against a clean deployment. Submit the GitHub URL, API origin, docs URL and tracker URL. After evaluation disable EVAL_ENABLED, rotate keys, disable the scheduled check and remove disposable data.

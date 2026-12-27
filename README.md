@@ -12,13 +12,16 @@ FastAPI order service, PostgreSQL queue and spatial index, authenticated live tr
 
 API origin is `https://tomato-live-api-anuj.vercel.app`. Use synthetic data only. This public sandbox accepts the evaluation payment key. Hosting is on Vercel Hobby, Netlify Free and Neon Free. Cold starts and usage limits apply.
 
-**Try it in under a minute**
+### Follow one live delivery
 
-1. Open the [dashboard](https://tomato-live-anujbolewar.netlify.app) and press **Run API demo**. No login or API key required.
-2. Watch a signed mock purchase progress through restaurant acceptance, the dispatch queue, pickup and delivery. Ask **Where is my order?** twice as the coordinates change. **Customer view** opens the same authenticated SSE stream in a dedicated tracker.
-3. Open **Analytics** to see aggregate counts from the public evaluation database. Refresh after delivery to check the totals.
+1. Open [Live delivery](https://tomato-live-anujbolewar.netlify.app/) and select **Place order**. The server creates fresh evaluation identities. A signed mock payment runs twice so you can inspect the replay response. No money moves.
+2. In the restaurant panel use **Accept order** then **Mark ready**. The dispatch worker creates a timed offer. Choose **Accept offer** in the rider panel before the countdown ends. Two concurrent requests exercise the assignment lock. Inspect the 200 and 409 responses in the activity log.
+3. **Confirm pickup**, then **Start route**. The browser submits synthetic coordinates to the deployed location API. The route is schematic. The customer reads the resulting position and ETA via SSE. Ask for an update while the rider moves.
+4. After eight pings, **Confirm delivery**. Download the JSON activity log before choosing New order. Logged times reflect browser observations. No tokens are included in the export. [Analytics](https://tomato-live-anujbolewar.netlify.app/fleet.html#analytics) shows database totals including automated tests.
 
-The Bengaluru fleet map, order directory, trend graphics and activity feed are an accelerated, illustrative simulation. Select riders, filter the queue or pause the scene. The live demo uses separate synthetic coordinates, a real Vercel order and a Netlify background rider. The customer token stays in the current tab’s session storage. The public dashboard never grants admin permissions.
+This evaluation workspace deliberately gives the same tab control of three newly created accounts. Each uses its own JWT stored in session storage. No existing customer credentials or admin account are exposed. Keep the page open to drive the route. Closing an unfinished session can leave a test order pending.
+
+[The fleet simulation](https://tomato-live-anujbolewar.netlify.app/fleet.html) is a separate, illustrative view with an accelerated map, directory, trends and activity feed. Its **Auto delivery** button runs an independent live order in a Netlify background function.
 
 For the command-line demo, install the development requirements in a virtual environment, open the customer tracker and run the commands below. Paste the printed order ID and customer token into the tracker. The demo completes automatically in about two minutes.
 
@@ -60,7 +63,7 @@ python demo.py
 
 Paste the printed order ID and customer JWT into [the tracker](http://localhost:8080/track.html). The demo signs a payment, advances the order, accepts an offer and moves a rider every five seconds. Watch ETA fall and ask both support questions before delivery closes the stream.
 
-The static local server supports the simulation and manual tracker. The one-click delivery and metrics routes need the deployed Netlify Functions. Run `npm test` to check the demo handlers.
+The static local server supports /fleet.html and the manual tracker. The live three-role dashboard, automated delivery and metrics routes need the deployed Netlify Functions. Run `npm test` to check the demo handlers.
 
 ## API walkthrough
 

@@ -8,7 +8,7 @@ Create a [Neon Free project](https://neon.com/pricing) close to the API and work
 
 ## 2. Netlify
 
-Import this repository at [Netlify](https://app.netlify.com/start) with the repository root as base. Use the committed netlify.toml. It generates frontend/config.js and publishes frontend/. Only API_URL is copied into browser assets. Set DATABASE_URL to the direct URL and WORKER_KEY to the shared secret in the Functions environment. Set API_URL in the build environment to the final Vercel HTTPS origin without a trailing slash after step 3. Redeploy for that change.
+Import this repository at [Netlify](https://app.netlify.com/start) with the repository root as base. Use the committed netlify.toml. It generates frontend/config.js and publishes frontend/. Only API_URL is copied into browser assets. Set DATABASE_URL to the direct URL and WORKER_KEY to the shared secret in the Functions environment. Set WEBHOOK_SECRET to the evaluation signing secret in the production Functions environment. Set API_URL for both builds and functions to the final Vercel HTTPS origin without a trailing slash after step 3. Redeploy for that change.
 
 The [background function](https://docs.netlify.com/build/functions/background-functions/) acknowledges the wake request with 202 and runs the queue loop for up to 800 seconds. A session advisory lock keeps one loop active. A scheduled function checks for abandoned jobs every 20 minutes to allow idle database suspension. Failed wakes can therefore delay assignment until another READY request or recovery. An exhausted plan or paused project requires operator intervention.
 
@@ -38,4 +38,4 @@ export WEBHOOK_SECRET=whsec_aiopen_r2_test
 python demo.py
 ```
 
-Paste the printed values into the Netlify tracker. Confirm movement, support answers and delivery. Inspect Netlify function logs if no offer appears. Check remaining credits before running `ORDERS=300 python simulate.py` against a clean deployment. Submit the GitHub URL, API origin, docs URL and tracker URL. After evaluation disable EVAL_ENABLED, rotate keys, disable the scheduled check and remove disposable data.
+Open /track.html and paste the printed values into the Netlify tracker. Alternatively, use Run API demo on the dashboard to create a separate delivery without the CLI. Confirm movement, support answers and delivery. Inspect Netlify function logs if no offer appears. Check remaining credits before running `ORDERS=300 python simulate.py` against a clean deployment. Submit the GitHub URL, API origin, docs URL and tracker URL. After evaluation disable EVAL_ENABLED, rotate keys, disable the scheduled check and remove disposable data.

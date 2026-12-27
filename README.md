@@ -2,17 +2,25 @@
 
 [![Integration](https://github.com/anujbolewar/tomato-live/actions/workflows/test.yml/badge.svg)](https://github.com/anujbolewar/tomato-live/actions/workflows/test.yml)
 
-FastAPI order service, PostgreSQL queue and spatial index, authenticated live tracking and a customer dashboard. Two local workers or a Netlify background function call the same [transactional dispatcher](app/schema.sql).
+FastAPI order service, PostgreSQL queue and spatial index, authenticated live tracking and an animated dispatch console. Two local workers or a Netlify background function call the same [transactional dispatcher](app/schema.sql).
 
 [Deploy](DEPLOY.md) · [API](app/main.py) · [Integration tests](tests/test_api.py) · [Simulator](simulate.py)
 
 ## Live evaluation
 
-[Swagger UI](https://tomato-live-api-anuj.vercel.app/docs) · [Customer tracker](https://tomato-live-anujbolewar.netlify.app) · [Health check](https://tomato-live-api-anuj.vercel.app/health) · [OpenAPI JSON](https://tomato-live-api-anuj.vercel.app/openapi.json)
+[Swagger UI](https://tomato-live-api-anuj.vercel.app/docs) · [Dispatch dashboard](https://tomato-live-anujbolewar.netlify.app) · [Customer tracker](https://tomato-live-anujbolewar.netlify.app/track.html) · [Health check](https://tomato-live-api-anuj.vercel.app/health) · [OpenAPI JSON](https://tomato-live-api-anuj.vercel.app/openapi.json)
 
 API origin is `https://tomato-live-api-anuj.vercel.app`. Use synthetic data only. This public sandbox accepts the evaluation payment key. Hosting is on Vercel Hobby, Netlify Free and Neon Free. Cold starts and usage limits apply.
 
-To see a real tracked delivery, install the development requirements in a virtual environment, open the customer tracker and run the commands below. Paste the printed order ID and customer token into the tracker. The demo completes automatically in about two minutes.
+**Try it in under a minute**
+
+1. Open the [dashboard](https://tomato-live-anujbolewar.netlify.app) and press **Run API demo**. No login or API key required.
+2. Watch a signed mock purchase progress through restaurant acceptance, the dispatch queue, pickup and delivery. Ask **Where is my order?** twice as the coordinates change. **Customer view** opens the same authenticated SSE stream in a dedicated tracker.
+3. Open **Analytics** to see aggregate counts from the public evaluation database. Refresh after delivery to check the totals.
+
+The Bengaluru fleet map, order directory, trend graphics and activity feed are an accelerated, illustrative simulation. Select riders, filter the queue or pause the scene. The live demo uses separate synthetic coordinates, a real Vercel order and a Netlify background rider. The customer token stays in the current tab’s session storage. The public dashboard never grants admin permissions.
+
+For the command-line demo, install the development requirements in a virtual environment, open the customer tracker and run the commands below. Paste the printed order ID and customer token into the tracker. The demo completes automatically in about two minutes.
 
 ```sh
 export BASE_URL=https://tomato-live-api-anuj.vercel.app
@@ -44,12 +52,15 @@ Adjust DATABASE_URL for your PostgreSQL credentials if needed. Open [Swagger](ht
 set -a
 . ./.env
 set +a
-node netlify/config.mjs
+npm ci
+npm run dashboard
 python -m http.server 8080 --bind 127.0.0.1 --directory frontend &
 python demo.py
 ```
 
-Paste the printed order ID and customer JWT into [the tracker](http://localhost:8080). The demo signs a payment, advances the order, accepts an offer and moves a rider every five seconds. Watch ETA fall and ask both support questions before delivery closes the stream.
+Paste the printed order ID and customer JWT into [the tracker](http://localhost:8080/track.html). The demo signs a payment, advances the order, accepts an offer and moves a rider every five seconds. Watch ETA fall and ask both support questions before delivery closes the stream.
+
+The static local server supports the simulation and manual tracker. The one-click delivery and metrics routes need the deployed Netlify Functions. Run `npm test` to check the demo handlers.
 
 ## API walkthrough
 

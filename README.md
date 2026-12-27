@@ -1,16 +1,53 @@
 # Tomato Live
 
+[![Watch one delivery from checkout to drop-off, 1 minute 38 seconds](frontend/video/preview.gif)](https://tomato-live-anujbolewar.netlify.app/walkthrough)
+
+**[Watch with sound and captions](https://tomato-live-anujbolewar.netlify.app/walkthrough)** · [MP4](frontend/video/Tomato-Live.mp4) · [Subtitles](frontend/video/Tomato-Live.srt) · [Matching API events](frontend/video/Tomato-Live-events.json) · [Try it live](https://tomato-live-anujbolewar.netlify.app/)
+
+The recording follows order #452F28E2 on the deployed service. Payment and coordinates are synthetic. The edit condenses waits, including two expired offers before the recorded acceptance. The event log preserves the original sequence.
+
 [![Integration](https://github.com/anujbolewar/tomato-live/actions/workflows/test.yml/badge.svg)](https://github.com/anujbolewar/tomato-live/actions/workflows/test.yml)
 
 FastAPI order service, PostgreSQL queue and spatial index, authenticated live tracking and an animated dispatch console. Two local workers or a Netlify background function call the same [transactional dispatcher](app/schema.sql).
 
-[Deploy](DEPLOY.md) · [API](app/main.py) · [Integration tests](tests/test_api.py) · [Simulator](simulate.py)
+[Architecture](ARCHITECTURE.md) · [Deploy](DEPLOY.md) · [API](app/main.py) · [Integration tests](tests/test_api.py) · [Simulator](simulate.py)
 
 ## Live evaluation
 
 [Swagger UI](https://tomato-live-api-anuj.vercel.app/docs) · [Dispatch dashboard](https://tomato-live-anujbolewar.netlify.app) · [Customer tracker](https://tomato-live-anujbolewar.netlify.app/track.html) · [Health check](https://tomato-live-api-anuj.vercel.app/health) · [OpenAPI JSON](https://tomato-live-api-anuj.vercel.app/openapi.json)
 
 API origin is `https://tomato-live-api-anuj.vercel.app`. Use synthetic data only. This public sandbox accepts the evaluation payment key. Hosting is on Vercel Hobby, Netlify Free and Neon Free. Cold starts and usage limits apply.
+
+### Test logins
+
+No signup or shared password is needed. **Place order** provisions separate customer, restaurant and rider JWTs. For direct API testing, generate your own short-lived credentials with the following request. Use each returned token as a bearer token in Swagger. Never post the output publicly.
+
+```sh
+curl -fsS https://tomato-live-api-anuj.vercel.app/api/eval/actors \
+  -H 'Content-Type: application/json' \
+  -d '{"riders":2,"restaurants":1,"customers":1,"near":{"lat":12.97,"lng":77.67},"rider_capacity":2}'
+```
+
+Admin credentials stay private. The API walkthrough below shows how to issue a local admin token. [Environment template](.env.example) includes the public evaluation webhook fixture. Use a fresh signing secret outside evaluation.
+
+### Feature status
+
+| Area | Implemented behavior |
+| --- | --- |
+| M1–M2 | Four JWT roles, input validation, common errors, ownership checks, cancellation and idempotent order creation |
+| M3–M4 | Indexed rider positions, 60-second freshness, async dispatch, 30-second reservations and capacity checks |
+| M5–M6 | Authenticated SSE, ETA, signed mock payments and replay rejection |
+| M7 | Two support intents, authorized order lookup and operational delay classification |
+| G1–G2 | Concurrent acceptance tests and a configurable simulator with 200 orders and 100 riders by default |
+| Bonus | Shared rate limits on actor creation and support. Riders can carry two orders at capacity two. Route batching and surge weighting are not implemented. |
+
+### AI usage log
+
+| Stage | Use and verification |
+| --- | --- |
+| Development | Codex assisted with architecture, implementation, tests, documentation and deployment. Verification included PostgreSQL integration tests, hosted API calls and browser walkthroughs. |
+| Runtime | A local scikit-learn classifier selects the intent. The tools `snapshot` and `classify_delay` provide authorized facts and a stage label. The API reports both in `tools_called`. No external LLM, AWS credentials or paid inference is required. |
+| Walkthrough | AI speech reads a scripted description of captured browser screens. Captions and the exported activity log accompany the recording. The load-test figure comes from a separate simulator run. |
 
 ### Follow one live delivery
 

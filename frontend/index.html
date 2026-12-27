@@ -3,123 +3,112 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Tomato Live · Dispatch overview</title>
+    <title>Tomato Live · Live delivery</title>
     <link rel="icon" href="/tomato.svg" />
     <link rel="stylesheet" href="dashboard.css" />
+    <link rel="stylesheet" href="delivery.css" />
     <script src="config.js"></script>
-    <script src="dashboard.js" defer></script>
+    <script src="delivery.js" defer></script>
   </head>
   <body>
-    <aside>
-      <a href="#overview" class="logo"
-        ><img src="tomato.svg" width="35" height="35" alt="" />Tomato<span
-          >Live</span
-        ></a
-      >
-      <nav>
-        <small>Workspace</small>
-        <a href="#overview"><i data-i="LayoutGrid"></i>Overview</a>
-        <a href="#orders"
-          ><i data-i="ShoppingBag"></i>Orders<span id="badge"></span
-        ></a>
-        <a href="#riders"><i data-i="Motorbike"></i>Riders</a>
-        <a href="#analytics"><i data-i="ChartNoAxesCombined"></i>Analytics</a>
-        <small>Tools</small>
-        <a href="track.html"
-          ><i data-i="LocateFixed"></i>Track order<i data-i="ArrowUpRight"></i
-        ></a>
-        <a target="_blank" rel="noopener" id="docs"
-          ><i data-i="CodeXml"></i>API docs<i data-i="ArrowUpRight"></i
-        ></a>
-        <a
-          target="_blank"
-          rel="noopener"
-          href="https://github.com/anujbolewar/tomato-live"
-          ><i data-i="GitBranch"></i>GitHub<i data-i="ArrowUpRight"></i
-        ></a>
-      </nav>
-      <div class="base">
-        <button class="health" data-view="analytics">
-          <span class="dot"></span><span id="health">Checking API</span
-          ><i data-i="ChevronRight"></i>
-        </button>
-        <div class="user">
-          <b>TL</b>
-          <div>
-            Tomato Live
-            <p>Demo workspace</p>
-          </div>
+    <div class="navwrap">
+      <div class="navbar">
+        <a class="logo" href="/"
+          ><img alt="" width="35" src="tomato.svg" />Tomato<span>Live</span></a
+        >
+        <div class="links">
+          <a class="chosen" href="/">Live delivery</a
+          ><a href="/fleet.html#overview">Fleet simulation</a
+          ><a href="/fleet.html#analytics">Analytics</a
+          ><a id="docs" target="_blank" rel="noopener">API docs ↗</a
+          ><a
+            href="https://github.com/anujbolewar/tomato-live"
+            target="_blank"
+            rel="noopener"
+            >GitHub ↗</a
+          >
         </div>
+        <div id="health">Connecting…</div>
       </div>
-    </aside>
+    </div>
     <main>
       <header>
         <div>
-          <h1 id="title">Dispatch overview</h1>
-          <div class="subtitle">
-            <i data-i="MapPin"></i>Bengaluru<span>·</span><time></time>
+          <h1>Live delivery</h1>
+          <div class="subtitle" id="order">
+            Bengaluru · Test payment and GPS · Live API
           </div>
         </div>
-        <div class="actions">
-          <button id="pause" class="secondary"></button
-          ><button class="primary" id="demo">
-            <i data-i="Play"></i>Run API demo
-          </button>
-        </div>
+        <div id="counts"></div>
       </header>
-      <div id="overview">
-        <section id="cards"></section>
-        <div class="split">
-          <section class="panel map">
-            <div class="bar">
-              <h2>Fleet map</h2>
-              <span class="sim"><b class="dot"></b>Simulation</span
-              ><button data-action="full" aria-label="Expand map">
-                <i data-i="Maximize2"></i>
-              </button>
-            </div>
-            <div id="stage">
-              <div id="city"></div>
-              <div class="zoom">
-                <button data-action="in" aria-label="Zoom in">+</button
-                ><button data-action="out" aria-label="Zoom out">−</button
-                ><button data-action="center" aria-label="Reset map">
-                  <i data-i="LocateFixed"></i>
-                </button>
-              </div>
-              <div class="legend">
-                <span>Rider</span><span>Pickup</span><span>Drop-off</span>
-              </div>
-            </div>
-            <div id="selection"></div>
-          </section>
-          <section class="panel queue">
-            <div class="bar">
-              <h2>Order queue</h2>
-              <button class="link" data-view="orders">
-                View all <i data-i="ArrowRight"></i>
-              </button>
-            </div>
-            <div id="tabs"></div>
-            <div id="queue"></div>
-          </section>
-        </div>
-        <section class="panel feed">
+      <div class="views">
+        <section class="panel customer">
           <div class="bar">
-            <h2>Recent activity</h2>
-            <span class="muted">Simulation</span>
+            <b class="role" id="buyerIcon"></b>
+            <h2>Customer</h2>
+            <span class="tag" id="buyerID">Checkout</span>
           </div>
-          <div id="feed"></div>
+          <div class="inside">
+            <div class="meal">
+              <span>🍕</span>
+              <div>
+                <h3>Margherita pizza</h3>
+                <p>Pizza Palace · 1 item</p>
+              </div>
+              <b>₹349</b>
+            </div>
+            <div id="custState"></div>
+            <div id="help" hidden>
+              <b>Order support</b>
+              <div class="ask">
+                <button id="where">Where is my order?</button
+                ><button id="why">Why is it late?</button>
+              </div>
+              <p id="reply" aria-live="polite"></p>
+            </div>
+          </div>
+        </section>
+        <section class="panel liveMap">
+          <div class="bar">
+            <h2>Delivery route</h2>
+            <span id="stream" class="tag">Schematic</span>
+          </div>
+          <div id="stage">
+            <div id="city"></div>
+            <div class="legend">
+              <span>Rider</span><span>Pickup</span><span>Drop-off</span>
+            </div>
+          </div>
+          <div class="kitchen">
+            <span id="shopIcon" class="role"></span>
+            <div>
+              <h3>Restaurant</h3>
+              <p id="kitchenState">Awaiting order</p>
+            </div>
+            <div id="kitchenAction"></div>
+          </div>
+        </section>
+        <section class="panel rider">
+          <div class="bar">
+            <b class="role" id="rideIcon"></b>
+            <h2>Rider</h2>
+            <span class="tag" id="riderID">Standby</span>
+          </div>
+          <div class="inside">
+            <div id="riderState"></div>
+            <div id="rideActions"></div>
+          </div>
         </section>
       </div>
-      <div id="page" hidden></div>
+      <div id="error" role="alert" hidden></div>
+      <section class="panel trace">
+        <div class="bar">
+          <h2>Activity log</h2>
+          <span class="tag">API responses</span
+          ><button id="export">Download JSON ↓</button>
+        </div>
+        <div id="events" aria-live="polite"></div>
+      </section>
     </main>
-    <dialog>
-      <div class="bar">
-        <h2 id="heading"></h2>
-        <button id="close" aria-label="Close"><i data-i="X"></i></button>
-      </div>
-      <div id="body"></div>
-    </dialog>
   </body>
 </html>

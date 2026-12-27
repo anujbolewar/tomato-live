@@ -22,3 +22,9 @@ await build({
   outfile: "frontend/dashboard.js",
 });
 copyFileSync("node_modules/lucide/LICENSE", "frontend/icon-license.txt");
+await build({
+  entryPoints: ["ui/delivery.js"],
+  bundle: true,
+  minify: true,
+  outfile: "frontend/delivery.js",
+});

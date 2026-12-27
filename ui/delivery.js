@@ -324,6 +324,12 @@ function render() {
   countdown();
 }
 function countdown() {
+  if (offer && Date.parse(offer.expires_at) <= Date.now()) {
+    offer = null;
+    log("Offer window", "Expired · waiting for a new offer", "Timeout");
+    render();
+    return;
+  }
   if ($("expiry") && offer)
     $("expiry").textContent =
       Math.max(
@@ -332,7 +338,7 @@ function countdown() {
       ) + "s";
 }
 setInterval(countdown, 300);
-function snapshot(o) {
+function snapshot(o, source = "SSE") {
   if (!session || session.id !== o.id) return;
   const old = session.order;
   if (old && Date.parse(o.changed) < Date.parse(old.changed)) return;
@@ -344,6 +350,7 @@ function snapshot(o) {
     Date.parse(o.rider_location.seen) < Date.parse(old.rider_location.seen)
   )
     return;
+  if (old && old.status !== o.status) $("reply").textContent = "";
   session.order = o;
   if (o.rider_id) offer = null;
   const key = [
@@ -358,9 +365,9 @@ function snapshot(o) {
   if (session.key !== key) {
     session.key = key;
     log(
-      "GET /orders/:id/track",
+      source === "SSE" ? "GET /orders/:id/track" : "GET /orders/:id",
       o.status + (o.rider_location ? " · ETA " + o.eta_seconds + "s" : ""),
-      "SSE",
+      source,
     );
     if (closed(o)) {
       metrics();
@@ -370,15 +377,39 @@ function snapshot(o) {
   save();
   render();
 }
+let lastEvent = 0,
+  refreshing = false;
+async function refreshOrder() {
+  if (refreshing || !session || closed(session.order)) return;
+  refreshing = true;
+  try {
+    snapshot(await call(ordersPath(), session.buyer), 200);
+  } catch (e) {
+    error(e.message);
+  } finally {
+    refreshing = false;
+  }
+}
+setInterval(() => {
+  if (session && Date.now() - lastEvent > 3500 && !closed(session.order))
+    refreshOrder();
+}, 4000);
 async function watch() {
   controller?.abort();
   controller = new AbortController();
   const signal = controller.signal;
   while (!signal.aborted && session && !closed(session.order)) {
+    const connection = new AbortController();
+    let timeout;
+    const arm = () => {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => connection.abort(), 4500);
+    };
+    arm();
     try {
       const r = await fetch(api + ordersPath() + "/track", {
         headers: auth(session.buyer),
-        signal,
+        signal: AbortSignal.any([signal, connection.signal]),
       });
       if (!r.ok) throw Error();
       streaming = true;
@@ -389,12 +420,16 @@ async function watch() {
         for (const line of lines)
           if (line.startsWith("data: ")) {
             const o = JSON.parse(line.slice(6));
+            arm();
+            lastEvent = Date.now();
             snapshot(o);
             if (closed(o)) return;
           }
       }
     } catch {
       if (signal.aborted) return;
+    } finally {
+      clearTimeout(timeout);
     }
     streaming = false;
     render();
@@ -437,6 +472,7 @@ async function poll() {
       ).offers.find((f) => f.order_id === session.id);
       if (f?.offer_id !== offer?.offer_id && !session.order.rider_id) {
         offer = f;
+        if (f) error("");
         log(
           "GET /riders/:id/offers",
           offer
@@ -494,8 +530,11 @@ async function perform(a) {
         call(path, rider, {}, "Offer accepted · " + short(rider.id)),
       ),
     );
-    if (!results.some((x) => x.status === "fulfilled"))
-      throw Error("Offer unavailable. Waiting for the next offer.");
+    if (!results.some((x) => x.status === "fulfilled")) {
+      await refreshOrder();
+      if (!session.order.rider_id)
+        throw Error("Offer unavailable. Waiting for the next offer.");
+    }
   } else if (a === "move") {
     moving = true;
     render();
@@ -526,8 +565,7 @@ async function perform(a) {
     );
   }
   // The customer card is driven by the authenticated stream. Recover from a dropped connection.
-  if (!streaming)
-    snapshot(await call(ordersPath(), buyer, undefined, "Resynced order"));
+  await refreshOrder();
 }
 document.addEventListener("click", async (e) => {
   const a = e.target.closest("[data-do]")?.dataset.do;
@@ -539,6 +577,7 @@ document.addEventListener("click", async (e) => {
     await perform(a);
   } catch (e) {
     error(e.message);
+    await refreshOrder();
   } finally {
     busy = false;
     render();

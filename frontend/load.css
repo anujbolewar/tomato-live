@@ -350,3 +350,7 @@ footer a {
 #rate {
   margin-left: auto;
 }
+#progress {
+  padding: 0;
+  margin: 0;
+}

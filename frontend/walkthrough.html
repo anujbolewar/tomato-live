@@ -1,15 +1,90 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>One order, three views · Tomato Live</title>
-<link rel="icon" href="/tomato.svg">
-<style>
-body{background:#101b2d;color:#f4f7fc;max-width:1100px;margin:4vh auto;padding:0 4vw;font:17px/1.55 system-ui,sans-serif}a{color:#fff;text-underline-offset:5px}nav,footer{display:flex;gap:1.2em;flex-wrap:wrap}nav a:first-child{color:#ff7468;font-weight:800;margin-right:auto}video{width:100%;border-radius:14px;background:black;aspect-ratio:16/9;box-shadow:0 14px 40px #0004}h1{font-size:clamp(26px,4vw,42px);letter-spacing:-.04em;margin:24px 0 12px}p{color:#b5c4d9}footer{padding-bottom:54px}
-</style>
-<nav><a href="/">Tomato Live</a><a href="/">Try a delivery</a><a href="https://github.com/anujbolewar/tomato-live">GitHub</a></nav>
-<h1>One order, three views</h1>
-<video controls playsinline preload="metadata" poster="/video/cover.jpg" src="/video/Tomato-Live.mp4" aria-label="Customer, restaurant and rider walkthrough with spoken English and captions"></video>
-<p>Order #452F28E2 · 1 min 38 sec · Recorded on the live API with simulated payment and GPS. The edit condenses wait times, including two expired offers before the successful assignment. English AI narration and on-screen captions.</p>
-<footer><a href="/video/Tomato-Live-events.json">View recorded API events</a><a href="/video/Tomato-Live.srt" download>Subtitles</a><a href="/video/Tomato-Live.mp4" download>Download video</a></footer>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>One delivery and a 300-order dispatch test · Tomato Live</title>
+  <link rel="icon" href="/tomato.svg" />
+  <style>
+    body {
+      background: #101b2d;
+      color: #f4f7fc;
+      max-width: 1100px;
+      margin: 4vh auto;
+      padding: 0 4vw;
+      font:
+        17px/1.55 system-ui,
+        sans-serif;
+    }
+    a {
+      color: #fff;
+      text-underline-offset: 5px;
+    }
+    nav,
+    footer {
+      display: flex;
+      gap: 1.2em;
+      flex-wrap: wrap;
+    }
+    nav a:first-child {
+      color: #ff7468;
+      font-weight: 800;
+      margin-right: auto;
+    }
+    video {
+      width: 100%;
+      border-radius: 14px;
+      background: black;
+      aspect-ratio: 16/9;
+      box-shadow: 0 14px 40px #0004;
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 42px);
+      letter-spacing: -0.04em;
+      margin: 24px 0 12px;
+    }
+    p {
+      color: #b5c4d9;
+    }
+    footer {
+      padding-bottom: 54px;
+    }
+  </style>
+  <nav>
+    <a href="/">Tomato Live</a><a href="/">Try a delivery</a
+    ><a href="/load">Run a load test</a
+    ><a href="https://github.com/anujbolewar/tomato-live">GitHub</a>
+  </nav>
+  <h1>One delivery and a 300-order dispatch test</h1>
+  <video
+    controls
+    playsinline
+    preload="metadata"
+    poster="/video/cover.jpg"
+    src="/video/Tomato-Live.mp4"
+    aria-label="Customer, restaurant and rider walkthrough with spoken English and captions"
+  ></video>
+  <footer style="padding: 12px 0 0">
+    <a href="#delivery" onclick="seekVideo(0)">0:00 · Live delivery</a
+    ><a href="#load" onclick="seekVideo(98)">1:38 · Load testing</a>
+  </footer>
+  <script>
+    function seekVideo(seconds) {
+      const player = document.querySelector("video");
+      player.currentTime = seconds;
+      player.play().catch(() => {});
+    }
+    if (location.hash === "#load")
+      document.querySelector("video").currentTime = 98;
+  </script>
+  <p>
+    Order #452F28E2 · 2 min 22 sec · Recorded on the live API with simulated
+    payment and GPS. The edit condenses wait times, including two expired offers
+    before the successful assignment. The final chapter animates data exported
+    from the deployed load tests. English AI narration and on-screen captions.
+  </p>
+  <footer>
+    <a href="/video/Tomato-Live-events.json">View recorded API events</a
+    ><a href="/video/Tomato-Live.srt" download>Subtitles</a
+    ><a href="/video/Tomato-Live.mp4" download>Download video</a>
+  </footer>
 </html>

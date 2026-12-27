@@ -54,7 +54,7 @@ function heat(r, f, routes) {
             : 0
         : 0;
       const local = routes.filter(
-        (a) => a.stops[0][1] == i && a.wave === f?.wave,
+        (a) => a.stops[0][1] == i && a.wave === (initial ? 1 : f?.wave),
       );
       const project = ([lat, lng]) => [
         82 + (lng - y) * 12100,
@@ -77,7 +77,7 @@ function heat(r, f, routes) {
 }
 function detail() {
   const item = run?.report?.routes?.[selected];
-  if (!item) {
+  if (!item || !frame || item.wave > frame.wave) {
     $("detail").innerHTML =
       '<div class="routeMap"></div><p style="margin-top:20px">Start a run to inspect rider selection, pickup sequence and delivery distances.</p>';
     return;
@@ -207,6 +207,8 @@ async function start(total) {
   $("replay").textContent = "↻ Replay";
   busy(true);
   $("replay").disabled = true;
+  $("download").hidden = true;
+  $("toggle").disabled = true;
   $("state").textContent = "Starting " + total + " orders…";
   try {
     const value = await request(url, {
@@ -216,6 +218,8 @@ async function start(total) {
     });
     await refresh(value.id);
   } catch (e) {
+    $("download").hidden = run?.state !== "complete";
+    $("toggle").disabled = !frame;
     $("state").textContent = e.message;
     busy(false);
     $("replay").disabled = run?.state !== "complete";

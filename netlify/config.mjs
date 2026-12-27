@@ -36,13 +36,13 @@ import { createHash } from "node:crypto";
 const video = "frontend/video/Tomato-Live.mp4";
 if (!existsSync(video)) {
   const recording = await fetch(
-    "https://raw.githubusercontent.com/anujbolewar/tomato-live/4453443821c93d79dec94d7c5e8c17165efd4b1b/" + video,
+    "https://raw.githubusercontent.com/anujbolewar/tomato-live/83588de01f04fe1f0c1926c8866a479fb199606e/" + video,
     { signal: AbortSignal.timeout(60000) },
   );
   if (!recording.ok) throw new Error("Recording unavailable");
   const data = Buffer.from(await recording.arrayBuffer());
   if (createHash("sha256").update(data).digest("hex") !==
-      "a4dafcd9a86fc568b7ceab7cbb6a85d1928d0edd0316650b3f2d10046ddaa1b0")
+      "a14d0f2338718923b529904f1569abbd84d23698ac867f08de5ac29e6a3dd048")
     throw new Error("Unexpected recording contents");
   writeFileSync(video, data);
 }

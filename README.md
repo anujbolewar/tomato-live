@@ -6,6 +6,20 @@ FastAPI order service, PostgreSQL queue and spatial index, authenticated live tr
 
 [Deploy](DEPLOY.md) · [API](app/main.py) · [Integration tests](tests/test_api.py) · [Simulator](simulate.py)
 
+## Live evaluation
+
+[Swagger UI](https://tomato-live-api-anuj.vercel.app/docs) · [Customer tracker](https://tomato-live-anujbolewar.netlify.app) · [Health check](https://tomato-live-api-anuj.vercel.app/health) · [OpenAPI JSON](https://tomato-live-api-anuj.vercel.app/openapi.json)
+
+API origin is `https://tomato-live-api-anuj.vercel.app`. Use synthetic data only. This public sandbox accepts the evaluation payment key. Hosting is on Vercel Hobby, Netlify Free and Neon Free. Cold starts and usage limits apply.
+
+To see a real tracked delivery, install the development requirements in a virtual environment, open the customer tracker and run the commands below. Paste the printed order ID and customer token into the tracker. The demo completes automatically in about two minutes.
+
+```sh
+export BASE_URL=https://tomato-live-api-anuj.vercel.app
+export WEBHOOK_SECRET=whsec_aiopen_r2_test
+python demo.py
+```
+
 ## Quick start
 
 Use Python 3.12, PostgreSQL 16 with contrib extensions and Node 22 for the optional dashboard. Start PostgreSQL and use a role allowed to install cube and earthdistance. Startup initializes the schema.
@@ -74,3 +88,7 @@ ORDERS=300 python simulate.py
 ```
 
 The suite waits through a real offer expiry. The simulator creates 100 moving riders, submits 200 orders by default, races two accepts per offer, checks for exactly one success, tracks peak active load, completes deliveries and checks ownership. Set BASE_URL to target a different server without a trailing slash. The burst test does not measure a full day of traffic.
+
+### Recorded evaluation run
+
+On 2026-12-27 the public deployment completed the 300-order simulator in **39.78 seconds** with 100 riders, peak observed load of two and zero duplicate acceptance wins. The public lifecycle test also passed in 42.74 seconds, including expiry and reassignment. The queue was empty after the two runs. These are single-run observations. Network conditions, cold starts and free-plan quotas can change subsequent results.

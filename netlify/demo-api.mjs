@@ -15,9 +15,12 @@ export const api = async (path, actor, body, headers = {}) => {
   return res.json();
 };
 
-export async function checkout() {
+export async function checkout(verifyReplay = false) {
   // Place independent demos in different synthetic service areas so riders do not compete.
-  const near = { lat: 25 + Math.random() * 15, lng: -90 + Math.random() * 15 };
+  const near = {
+    lat: 12.9 + Math.random() * 0.13,
+    lng: 77.52 + Math.random() * 0.16,
+  };
   const {
     customers: [buyer],
     restaurants: [shop],
@@ -51,5 +54,17 @@ export async function checkout() {
   await api("payments/webhook", null, event, {
     "X-Signature": "t=" + t + ",v1=" + signature,
   });
+  if (verifyReplay) {
+    const replay = await fetch(process.env.API_URL + "/api/payments/webhook", {
+      method: "POST",
+      body: event,
+      headers: {
+        "Content-Type": "application/json",
+        "X-Signature": "t=" + t + ",v1=" + signature,
+      },
+      signal: AbortSignal.timeout(8000),
+    });
+    return { buyer, shop, rider, near, id: order.id, replay: replay.status };
+  }
   return { buyer, shop, rider, near, id: order.id };
 }

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Load testing · Tomato Live</title>
+  <link rel="icon" href="tomato.svg" />
+  <link rel="stylesheet" href="dashboard.css" />
+  <link rel="stylesheet" href="delivery.css" />
+  <link rel="stylesheet" href="load.css" />
+  <script src="load.js" defer></script>
+  <div class="navwrap">
+    <div class="navbar">
+      <a class="logo" href="/"
+        ><img alt="" src="tomato.svg" width="35" />Tomato<span>Live</span></a
+      >
+      <div class="links">
+        <a href="/">Live delivery</a
+        ><a class="chosen" href="load.html">Load testing</a
+        ><a href="fleet.html">Fleet simulation</a
+        ><a href="fleet.html#analytics">Analytics</a
+        ><a href="walkthrough.html">Walkthrough</a
+        ><a href="https://github.com/anujbolewar/tomato-live">GitHub ↗</a>
+      </div>
+    </div>
+  </div>
+  <main>
+    <header>
+      <div>
+        <h1>Load testing</h1>
+        <p>100 riders · 4 zones · Isolated PostgreSQL dispatch run</p>
+      </div>
+      <div class="controls">
+        <button id="small">▶ &nbsp; Run 200 orders</button
+        ><button id="large">▶ &nbsp; Run 300 orders</button>
+      </div>
+    </header>
+    <section class="status">
+      <b id="state" role="status">Checking latest run…</b
+      ><span id="elapsed"></span><button id="replay" disabled>↻ Replay</button
+      ><a id="download" hidden>Download JSON ↓</a>
+      <div class="rail"><i id="progress"></i></div>
+    </section>
+    <section id="stats"></section>
+    <div class="split">
+      <section class="panel">
+        <div class="bar">
+          <h2>Demand heatmap</h2>
+          <button id="toggle" disabled>Show initial demand</button>
+        </div>
+        <div id="map"></div>
+        <div class="legend">
+          <span><i></i>Available</span><span><i></i>Balanced</span
+          ><span><i></i>Surge</span
+          ><span>Waiting orders / eligible riders</span>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="bar">
+          <h2>Dispatch decision</h2>
+          <select aria-label="Inspect rider route" id="route"></select>
+        </div>
+        <div id="detail"></div>
+      </section>
+    </div>
+    <section class="panel chart">
+      <div class="bar">
+        <h2>Delivery progress</h2>
+        <span id="rate"></span>
+      </div>
+      <div id="trend"></div>
+    </section>
+    <footer>
+      Each run starts with paid, ready orders. The background worker uses the
+      live matching function with temporary tables and accelerated rider
+      movement. Timings include movement. Use the
+      <a href="https://github.com/anujbolewar/tomato-live/blob/main/simulate.py"
+        >API simulator ↗</a
+      >
+      for signed payments and simultaneous acceptance requests.
+    </footer>
+  </main>
+</html>

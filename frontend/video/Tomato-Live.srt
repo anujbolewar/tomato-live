@@ -118,3 +118,47 @@ You can inspect the endpoints in the API docs
 00:01:34,100 --> 00:01:36,700
 and run the same tests from GitHub.
 
+31
+00:01:38,400 --> 00:01:41,300
+Now open the load testing dashboard.
+
+32
+00:01:41,500 --> 00:01:45,600
+Choose two hundred or three hundred orders, with a hundred riders.
+
+33
+00:01:46,000 --> 00:01:49,400
+This run uses the same dispatch function in an isolated database session.
+
+34
+00:01:49,800 --> 00:01:53,300
+Each zone compares waiting orders with available riders.
+
+35
+00:01:53,600 --> 00:01:57,300
+When demand exceeds supply, the search radius expands.
+
+36
+00:01:57,700 --> 00:02:01,100
+Compatible orders get a stronger preference for sharing a ride.
+
+37
+00:02:01,500 --> 00:02:04,900
+Select a pair to see the pickup and delivery sequence.
+
+38
+00:02:05,200 --> 00:02:08,900
+The planner compares four routes and limits the extra distance.
+
+39
+00:02:09,200 --> 00:02:12,500
+Watch the delivery count rise as riders finish their routes.
+
+40
+00:02:12,800 --> 00:02:16,600
+Download the results to check peak load and duplicate assignments.
+
+41
+00:02:17,000 --> 00:02:21,000
+For the full API race test, run the Python simulator from GitHub.
+

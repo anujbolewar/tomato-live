@@ -1,0 +1,120 @@
+1
+00:00:00,500 --> 00:00:03,000
+Here's one delivery in Tomato Live,
+
+2
+00:00:03,000 --> 00:00:05,700
+from checkout to the customer's door.
+
+3
+00:00:06,000 --> 00:00:08,800
+On the left, the customer places an order.
+
+4
+00:00:08,800 --> 00:00:11,800
+On the right, the rider is waiting for work.
+
+5
+00:00:12,000 --> 00:00:14,800
+The payment is simulated. The server checks the signature,
+
+6
+00:00:14,800 --> 00:00:18,500
+records the payment, and rejects a replay.
+
+7
+00:00:19,000 --> 00:00:21,100
+The restaurant accepts the order.
+
+8
+00:00:21,100 --> 00:00:24,300
+When the food is ready, a background worker takes over.
+
+9
+00:00:24,600 --> 00:00:27,900
+It finds a nearby rider with room to carry the order.
+
+10
+00:00:27,900 --> 00:00:31,000
+The rider has thirty seconds to accept.
+
+11
+00:00:31,400 --> 00:00:34,400
+Watch what happens when two requests
+
+12
+00:00:34,400 --> 00:00:37,800
+try to accept the same offer at the same time.
+
+13
+00:00:38,200 --> 00:00:40,900
+One succeeds. The other gets a conflict.
+
+14
+00:00:40,900 --> 00:00:43,900
+Only one slot is taken.
+
+15
+00:00:44,300 --> 00:00:46,500
+The rider confirms pickup.
+
+16
+00:00:46,500 --> 00:00:50,100
+Now both views show the same order in transit.
+
+17
+00:00:50,500 --> 00:00:52,900
+The route uses test coordinates.
+
+18
+00:00:52,900 --> 00:00:56,900
+Each location update reaches the customer through a live event stream.
+
+19
+00:00:57,300 --> 00:01:00,300
+As the rider gets closer, the estimated arrival time drops.
+
+20
+00:01:00,300 --> 00:01:03,200
+The customer can also ask for an update.
+
+21
+00:01:03,500 --> 00:01:06,200
+The assistant reads the order
+
+22
+00:01:06,200 --> 00:01:09,300
+and the latest rider position before it answers.
+
+23
+00:01:09,700 --> 00:01:12,700
+At the destination, the rider confirms delivery.
+
+24
+00:01:12,700 --> 00:01:16,400
+The customer sees it immediately, and the rider's slot opens up.
+
+25
+00:01:16,800 --> 00:01:20,200
+The analytics page reads directly from the evaluation database.
+
+26
+00:01:20,200 --> 00:01:22,600
+Here are the completed orders and remaining jobs.
+
+27
+00:01:23,000 --> 00:01:27,100
+In a separate load test, a hundred riders completed three hundred orders
+
+28
+00:01:27,100 --> 00:01:30,500
+in under forty seconds, with zero double assignments.
+
+29
+00:01:31,000 --> 00:01:34,100
+You can inspect the endpoints in the API docs
+
+30
+00:01:34,100 --> 00:01:36,700
+and run the same tests from GitHub.
+

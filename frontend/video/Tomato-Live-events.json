@@ -1,0 +1,450 @@
+{
+  "order_id": "452f28e289d34b959c65554427b38dd1",
+  "rider_id": "e0e94c10dab745c4a1145e6204ad56d5",
+  "events": [
+    {
+      "time": "2026-12-27T05:07:39.828Z",
+      "path": "GET /health",
+      "detail": "Connected to PostgreSQL",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:08:11.351Z",
+      "path": "POST /orders",
+      "detail": "Created #452F28E2 · ₹349",
+      "result": "Created"
+    },
+    {
+      "time": "2026-12-27T05:08:11.351Z",
+      "path": "POST /payments/webhook",
+      "detail": "Signed payment verified",
+      "result": "Paid"
+    },
+    {
+      "time": "2026-12-27T05:08:11.351Z",
+      "path": "POST /payments/webhook",
+      "detail": "Repeated payment event",
+      "result": 409
+    },
+    {
+      "time": "2026-12-27T05:08:12.684Z",
+      "path": "GET /orders/:id",
+      "detail": "Customer read · #452F28E2",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:08:13.538Z",
+      "path": "GET /orders/:id/track",
+      "detail": "PLACED",
+      "result": "SSE"
+    },
+    {
+      "time": "2026-12-27T05:08:27.327Z",
+      "path": "POST /orders/:id/status",
+      "detail": "ACCEPTED · #452F28E2",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:08:27.645Z",
+      "path": "GET /orders/:id/track",
+      "detail": "ACCEPTED",
+      "result": "SSE"
+    },
+    {
+      "time": "2026-12-27T05:08:36.747Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.96622, 77.66560",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:08:37.465Z",
+      "path": "POST /orders/:id/status",
+      "detail": "READY · #452F28E2",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:09:12.092Z",
+      "path": "GET /orders/:id/track",
+      "detail": "READY",
+      "result": "SSE"
+    },
+    {
+      "time": "2026-12-27T05:09:12.100Z",
+      "path": "GET /health",
+      "detail": "Connected to PostgreSQL",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:09:12.423Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.96622, 77.66560",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:09:17.287Z",
+      "path": "POST /support/ask",
+      "detail": "Order support · #452F28E2",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:09:18.422Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.96622, 77.66560",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:09:24.645Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.96622, 77.66560",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:09:30.432Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.96622, 77.66560",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:09:36.459Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.96622, 77.66560",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:09:39.422Z",
+      "path": "GET /riders/:id/offers",
+      "detail": "Offer #B99FD77C · 30s window",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:09:42.482Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.96622, 77.66560",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:10:21.445Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.96622, 77.66560",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:10:21.733Z",
+      "path": "GET /riders/:id/offers",
+      "detail": "Offer expired · waiting for reassignment",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:10:27.445Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.96622, 77.66560",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:10:33.426Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.96622, 77.66560",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:10:39.524Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.96622, 77.66560",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:10:39.832Z",
+      "path": "GET /riders/:id/offers",
+      "detail": "Offer #E5ED358B · 30s window",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:10:45.462Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.96622, 77.66560",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:10:51.405Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.96622, 77.66560",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:10:57.441Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.96622, 77.66560",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:11:03.485Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.96622, 77.66560",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:11:09.628Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.96622, 77.66560",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:11:09.936Z",
+      "path": "GET /riders/:id/offers",
+      "detail": "Offer expired · waiting for reassignment",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:11:15.440Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.96622, 77.66560",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:11:21.434Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.96622, 77.66560",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:11:52.637Z",
+      "path": "GET /health",
+      "detail": "Connected to PostgreSQL",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:11:53.149Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.96622, 77.66560",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:11:53.558Z",
+      "path": "GET /riders/:id/offers",
+      "detail": "Offer #64465A3F · 30s window",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:11:59.091Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.96622, 77.66560",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:12:02.377Z",
+      "path": "POST /riders/:id/offers/:offerId/accept",
+      "detail": "Offer accepted · #E0E94C10",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:12:02.408Z",
+      "path": "POST /riders/:id/offers/:offerId/accept",
+      "detail": "Order unavailable",
+      "result": 409
+    },
+    {
+      "time": "2026-12-27T05:12:02.740Z",
+      "path": "GET /orders/:id",
+      "detail": "READY · ETA 481s",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:12:02.752Z",
+      "path": "GET /orders/:id/track",
+      "detail": "READY · ETA 481s",
+      "result": "SSE"
+    },
+    {
+      "time": "2026-12-27T05:12:05.050Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.96622, 77.66560",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:12:05.785Z",
+      "path": "GET /orders/:id/track",
+      "detail": "READY · ETA 481s",
+      "result": "SSE"
+    },
+    {
+      "time": "2026-12-27T05:12:11.339Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.96622, 77.66560",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:12:11.479Z",
+      "path": "POST /orders/:id/status",
+      "detail": "PICKED_UP · #452F28E2",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:12:12.093Z",
+      "path": "GET /orders/:id/track",
+      "detail": "PICKED_UP · ETA 361s",
+      "result": "SSE"
+    },
+    {
+      "time": "2026-12-27T05:12:12.105Z",
+      "path": "GET /orders/:id",
+      "detail": "PICKED_UP · ETA 361s",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:12:12.835Z",
+      "path": "GET /orders/:id/track",
+      "detail": "PICKED_UP · ETA 361s",
+      "result": "SSE"
+    },
+    {
+      "time": "2026-12-27T05:12:17.315Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.96622, 77.66560",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:12:17.874Z",
+      "path": "GET /orders/:id/track",
+      "detail": "PICKED_UP · ETA 361s",
+      "result": "SSE"
+    },
+    {
+      "time": "2026-12-27T05:12:25.253Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.96735, 77.66760",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:12:25.953Z",
+      "path": "GET /orders/:id/track",
+      "detail": "PICKED_UP · ETA 316s",
+      "result": "SSE"
+    },
+    {
+      "time": "2026-12-27T05:12:29.195Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.96847, 77.66960",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:12:30.115Z",
+      "path": "GET /orders/:id/track",
+      "detail": "PICKED_UP · ETA 271s",
+      "result": "SSE"
+    },
+    {
+      "time": "2026-12-27T05:12:33.020Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.96960, 77.67160",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:12:34.217Z",
+      "path": "GET /orders/:id/track",
+      "detail": "PICKED_UP · ETA 226s",
+      "result": "SSE"
+    },
+    {
+      "time": "2026-12-27T05:12:36.876Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.97072, 77.67360",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:12:37.083Z",
+      "path": "GET /orders/:id/track",
+      "detail": "PICKED_UP · ETA 181s",
+      "result": "SSE"
+    },
+    {
+      "time": "2026-12-27T05:12:40.766Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.97185, 77.67560",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:12:41.072Z",
+      "path": "GET /orders/:id/track",
+      "detail": "PICKED_UP · ETA 136s",
+      "result": "SSE"
+    },
+    {
+      "time": "2026-12-27T05:12:44.212Z",
+      "path": "POST /support/ask",
+      "detail": "Order support · #452F28E2",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:12:44.580Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.97297, 77.67760",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:12:45.078Z",
+      "path": "GET /orders/:id/track",
+      "detail": "PICKED_UP · ETA 91s",
+      "result": "SSE"
+    },
+    {
+      "time": "2026-12-27T05:12:48.405Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.97410, 77.67960",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:12:49.410Z",
+      "path": "GET /orders/:id/track",
+      "detail": "PICKED_UP · ETA 46s",
+      "result": "SSE"
+    },
+    {
+      "time": "2026-12-27T05:12:52.279Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.97522, 77.68160",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:12:53.140Z",
+      "path": "GET /orders/:id/track",
+      "detail": "PICKED_UP · ETA 0s",
+      "result": "SSE"
+    },
+    {
+      "time": "2026-12-27T05:12:59.097Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.97522, 77.68160",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:12:59.191Z",
+      "path": "GET /orders/:id/track",
+      "detail": "PICKED_UP · ETA 0s",
+      "result": "SSE"
+    },
+    {
+      "time": "2026-12-27T05:13:05.095Z",
+      "path": "POST /riders/:id/location",
+      "detail": "GPS · 12.97522, 77.68160",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:13:05.239Z",
+      "path": "GET /orders/:id/track",
+      "detail": "PICKED_UP · ETA 0s",
+      "result": "SSE"
+    },
+    {
+      "time": "2026-12-27T05:13:06.356Z",
+      "path": "POST /orders/:id/status",
+      "detail": "DELIVERED · #452F28E2",
+      "result": 200
+    },
+    {
+      "time": "2026-12-27T05:13:06.881Z",
+      "path": "GET /orders/:id",
+      "detail": "DELIVERED",
+      "result": 200
+    }
+  ]
+}

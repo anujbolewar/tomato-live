@@ -30,4 +30,5 @@ jobs:
           curl -fsS --retry 30 --retry-delay 1 --retry-connrefused localhost:8123/health
           python -m pytest -q
           python simulate.py
-      - run: npm ci && node netlify/config.mjs && npm test && node -e "import('./netlify/worker.mjs').then(m=>m.drain())"
+      - run: npm ci && node tests/lab.mjs
+      - run: node netlify/config.mjs && npm test && node -e "import('./netlify/worker.mjs').then(m=>m.drain())"

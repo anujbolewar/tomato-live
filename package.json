@@ -15,7 +15,7 @@
   },
   "private": true,
   "scripts": {
-    "test": "node --check frontend/track.js",
+    "test": "node --check frontend/track.js && node --test tests/demo.test.mjs",
     "build": "node netlify/config.mjs"
   }
 }

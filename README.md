@@ -1,12 +1,14 @@
 # Tomato Live
 
-[![Watch delivery and load testing, 2 minutes 22 seconds](frontend/video/preview.gif)](https://tomato-live-anujbolewar.netlify.app/walkthrough)
+[![Watch one delivery and the live 300-order dashboard, 2 minutes 22 seconds](frontend/video/preview.gif)](https://tomato-live-anujbolewar.netlify.app/walkthrough)
 
 **[Watch with sound and captions](https://tomato-live-anujbolewar.netlify.app/walkthrough)** · [MP4](frontend/video/Tomato-Live.mp4) · [Subtitles](frontend/video/Tomato-Live.srt) · [Matching API events](frontend/video/Tomato-Live-events.json) · [Try it live](https://tomato-live-anujbolewar.netlify.app/)
 
-**[Run 200 or 300 orders](https://tomato-live-anujbolewar.netlify.app/load)** · [Watch the load chapter at 1:38](https://tomato-live-anujbolewar.netlify.app/walkthrough#load) · [API documentation](https://tomato-live-api-anuj.vercel.app/docs)
+**[Run 200 or 300 orders](https://tomato-live-anujbolewar.netlify.app/load)** · [Watch the 300-order run at 1:38](https://tomato-live-anujbolewar.netlify.app/walkthrough#load) · [API documentation](https://tomato-live-api-anuj.vercel.app/docs)
 
-The recording follows order #452F28E2 on the deployed service. Payment and coordinates are synthetic. The edit condenses waits, including two expired offers before the recorded acceptance. The event log preserves the original sequence.
+The walkthrough opens with order #452F28E2 on the deployed service. Payment and coordinates are synthetic. The edit condenses waits, including two expired offers before acceptance.
+
+At **1:38**, the video switches to the live [load testing dashboard](https://tomato-live-anujbolewar.netlify.app/load). The previous 200-order result is visible before the new 300-order run starts. Watch the northwest surge, inspect rider R069’s two pickups and two drops, then see all four queues clear. [Run 8fcbf86d](frontend/video/run-300.json) finished in 16.67 seconds with 150 paired routes, a peak load of two and zero duplicates. The recording slows some sections for readability. The dashboard timer and downloadable report give the measured time.
 
 [![Integration](https://github.com/anujbolewar/tomato-live/actions/workflows/test.yml/badge.svg)](https://github.com/anujbolewar/tomato-live/actions/workflows/test.yml)
 
@@ -29,7 +31,7 @@ API origin is `https://tomato-live-api-anuj.vercel.app`. Use synthetic data only
 | Hosted dispatch workload | Time including movement | Paired routes | Peak load | Duplicate assignments |
 | --- | ---: | ---: | ---: | ---: |
 | [200 orders](frontend/video/run-200.json) | 11.21 s | 100 | 2 | 0 |
-| [300 orders](frontend/video/run-300.json) | 16.55 s | 150 | 2 | 0 |
+| [300 orders](frontend/video/run-300.json) | 16.67 s | 150 | 2 | 0 |
 
 These scenarios start at READY and deliberately group compatible destinations. The worker uses the deployed SQL matching function with session-local tables, simulated acceptance and accelerated movement. Each session discards its synthetic actors and orders. The separately stored report contains generated IDs and measurements. The results do not predict real delivery times or typical batch rates.
 
@@ -64,7 +66,7 @@ Admin credentials stay private. The API walkthrough below shows how to issue a l
 | --- | --- |
 | Development | Codex assisted with architecture, implementation, tests, documentation and deployment. Verification included PostgreSQL integration tests, hosted API calls and browser walkthroughs. |
 | Runtime | A local scikit-learn classifier selects the intent. The tools `snapshot` and `classify_delay` provide authorized facts and a stage label. The API reports both in `tools_called`. No external LLM, AWS credentials or paid inference is required. |
-| Walkthrough | AI speech reads a scripted description of captured browser screens. Captions and the exported activity log accompany the recording. The original load-test figure comes from a separate API simulator run. The final chapter is an animation of the exported dashboard measurements. |
+| Walkthrough | AI speech reads a scripted description of captured browser screens. Captions and the exported activity log accompany the recording. The original load-test figure comes from a separate API simulator run. The final chapter captures the rendered dashboard during a fresh hosted run, with synchronized narration and subtitles. The exported run report accompanies the footage. |
 
 ### Follow one live delivery
 

@@ -1,7 +1,7 @@
 {
-  "id": "3d2bff17-bc05-4e95-970b-bf1c2260f1d8",
+  "id": "8fcbf86d-0991-49e9-aa0d-2d3f86fb26aa",
   "total": 300,
-  "started": "2026-12-27T14:53:18.504Z",
+  "started": "2026-12-27T15:27:00.168Z",
   "report": {
     "peak": 2,
     "wave": 3,
@@ -8754,7 +8754,7 @@
         "supply": 25
       }
     ],
-    "elapsed": 16.548,
+    "elapsed": 16.67,
     "history": [
       {
         "wave": 0,
@@ -8781,7 +8781,7 @@
             "supply": 25
           }
         ],
-        "elapsed": 0.08,
+        "elapsed": 0.088,
         "assigned": 0,
         "delivered": 0
       },
@@ -8810,7 +8810,7 @@
             "supply": 10
           }
         ],
-        "elapsed": 1.288,
+        "elapsed": 1.322,
         "assigned": 180,
         "delivered": 0
       },
@@ -8839,7 +8839,7 @@
             "supply": 10
           }
         ],
-        "elapsed": 2.487,
+        "elapsed": 2.526,
         "assigned": 180,
         "delivered": 0
       },
@@ -8868,7 +8868,7 @@
             "supply": 10
           }
         ],
-        "elapsed": 3.685,
+        "elapsed": 3.727,
         "assigned": 180,
         "delivered": 0
       },
@@ -8897,7 +8897,7 @@
             "supply": 25
           }
         ],
-        "elapsed": 4.883,
+        "elapsed": 4.93,
         "assigned": 180,
         "delivered": 90
       },
@@ -8926,7 +8926,7 @@
             "supply": 25
           }
         ],
-        "elapsed": 6.081,
+        "elapsed": 6.136,
         "assigned": 180,
         "delivered": 180
       },
@@ -8955,7 +8955,7 @@
             "supply": 25
           }
         ],
-        "elapsed": 6.688,
+        "elapsed": 6.781,
         "assigned": 280,
         "delivered": 180
       },
@@ -8984,7 +8984,7 @@
             "supply": 25
           }
         ],
-        "elapsed": 7.887,
+        "elapsed": 7.983,
         "assigned": 280,
         "delivered": 180
       },
@@ -9013,7 +9013,7 @@
             "supply": 25
           }
         ],
-        "elapsed": 9.086,
+        "elapsed": 9.185,
         "assigned": 280,
         "delivered": 180
       },
@@ -9042,7 +9042,7 @@
             "supply": 25
           }
         ],
-        "elapsed": 10.286,
+        "elapsed": 10.388,
         "assigned": 280,
         "delivered": 230
       },
@@ -9071,7 +9071,7 @@
             "supply": 25
           }
         ],
-        "elapsed": 11.486,
+        "elapsed": 11.592,
         "assigned": 280,
         "delivered": 280
       },
@@ -9100,7 +9100,7 @@
             "supply": 25
           }
         ],
-        "elapsed": 11.714,
+        "elapsed": 11.827,
         "assigned": 300,
         "delivered": 280
       },
@@ -9129,7 +9129,7 @@
             "supply": 25
           }
         ],
-        "elapsed": 12.891,
+        "elapsed": 13.004,
         "assigned": 300,
         "delivered": 280
       },
@@ -9158,7 +9158,7 @@
             "supply": 25
           }
         ],
-        "elapsed": 14.093,
+        "elapsed": 14.206,
         "assigned": 300,
         "delivered": 280
       },
@@ -9187,7 +9187,7 @@
             "supply": 25
           }
         ],
-        "elapsed": 15.291,
+        "elapsed": 15.408,
         "assigned": 300,
         "delivered": 290
       },
@@ -9216,7 +9216,7 @@
             "supply": 25
           }
         ],
-        "elapsed": 16.491,
+        "elapsed": 16.61,
         "assigned": 300,
         "delivered": 300
       },
@@ -9245,7 +9245,7 @@
             "supply": 25
           }
         ],
-        "elapsed": 16.548,
+        "elapsed": 16.67,
         "assigned": 300,
         "delivered": 300
       }
@@ -9676,7 +9676,7 @@
         77.66969999999999
       ]
     },
-    "dispatchMs": 1672,
+    "dispatchMs": 1724,
     "duplicates": 0
   },
   "state": "complete"

@@ -1,0 +1,5 @@
+[build]
+publish = "frontend"
+command = "node netlify/config.mjs"
+[functions]
+node_bundler = "esbuild"

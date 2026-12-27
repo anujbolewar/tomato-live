@@ -1,0 +1,76 @@
+# Tomato Live
+
+[![Integration](https://github.com/anujbolewar/tomato-live/actions/workflows/test.yml/badge.svg)](https://github.com/anujbolewar/tomato-live/actions/workflows/test.yml)
+
+FastAPI order service, PostgreSQL queue and spatial index, authenticated live tracking and a customer dashboard. Two local workers or a Netlify background function call the same [transactional dispatcher](app/schema.sql).
+
+[Deploy](DEPLOY.md) · [API](app/main.py) · [Integration tests](tests/test_api.py) · [Simulator](simulate.py)
+
+## Quick start
+
+Use Python 3.12, PostgreSQL 16 with contrib extensions and Node 22 for the optional dashboard. Start PostgreSQL and use a role allowed to install cube and earthdistance. Startup initializes the schema.
+
+```sh
+createdb tomato
+python3.12 -m venv .venv
+. .venv/bin/activate
+pip install -r requirements-dev.txt
+cp .env.example .env
+echo "JWT_SECRET=$(openssl rand -hex 32)" >> .env
+set -a
+. ./.env
+set +a
+uvicorn app.main:app --port 8123
+```
+
+Adjust DATABASE_URL for your PostgreSQL credentials if needed. Open [Swagger](http://localhost:8123/docs) or [OpenAPI JSON](http://localhost:8123/openapi.json). From another terminal in this directory run the following.
+
+```sh
+. .venv/bin/activate
+set -a
+. ./.env
+set +a
+node netlify/config.mjs
+python -m http.server 8080 --bind 127.0.0.1 --directory frontend &
+python demo.py
+```
+
+Paste the printed order ID and customer JWT into [the tracker](http://localhost:8080). The demo signs a payment, advances the order, accepts an offer and moves a rider every five seconds. Watch ETA fall and ask both support questions before delivery closes the stream.
+
+## API walkthrough
+
+Use JSON and `Authorization: Bearer <token>` except for health, docs, actor creation and signed webhooks. Errors look like `{"error":{"code":409,"message":"Illegal transition"}}`. Tokens expire after 24 hours. The evaluation provisioner supplies identities. An operator can issue an admin JWT privately with `python -c 'from app.main import token; print(token("ops","admin"))'`.
+
+1. POST `/api/eval/actors` with `{"riders":2,"restaurants":1,"customers":1,"near":{"lat":18.52,"lng":73.85},"rider_capacity":2}`. Each array contains IDs and tokens. Riders include capacity. Actors start at the supplied coordinates. Riders become available on their first ping.
+2. Rider POST `/api/riders/{id}/location` with `{"lat":18.521,"lng":73.85}` every five seconds. The server timestamps receipt.
+3. Customer POST `/api/orders` with an `Idempotency-Key` and `{"restaurant_id":"...","items":[{"name":"Pasta","quantity":1,"price":15900}],"delivery_location":{"lat":18.53,"lng":73.86}}`. Integer amounts use minor units. Alternatively send `total` without items. If both are present they must agree. Omitted destination defaults to restaurant coordinates. This mock trusts submitted prices. A real store needs a server-side catalog.
+4. Provider POST `/api/payments/webhook` with `{"id":"evt_1","type":"payment.succeeded","data":{"order_id":"...","amount":15900}}`. Sign exact bytes as in [signed()](simulate.py). Header `X-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret, timestamp + "." + raw body)>`. A five-minute freshness check and constant-time comparison precede parsing. Unique event and order IDs prevent replay. Duplicates return 409 without repeating effects. Success sets paid.
+5. Restaurant POST `/api/orders/{id}/status` with `{"status":"ACCEPTED"}`, then READY. The assigned rider sends PICKED_UP then DELIVERED. Admin can execute legal transitions. Customers can cancel PLACED orders. Restaurant and admin can cancel until pickup. CANCELLED and DELIVERED are terminal. Cancellation closes pending offers and releases capacity. Refunds are outside this mock.
+6. Rider GET `/api/riders/{id}/offers` returns an offers array with offer_id, order_id and expires_at. POST `/api/riders/{id}/offers/{offerId}/accept` with no body. Assignment preserves READY until pickup.
+7. GET `/api/orders/{id}` returns a snapshot for involved actors and admins. Customer or admin GET `/api/orders/{id}/track` streams full JSON snapshots in SSE data frames. Reconnect for current state. The dashboard uses streaming fetch so credentials stay out of URLs.
+8. Customer or admin POST `/api/support/ask` with `{"order_id":"...","question":"Why is it late?"}`. A local character TF-IDF and linear SVM classifier selects location or delay intent. Python tool calls fetch an authorized snapshot and classify operational stage. Templates render recorded facts. The stage is a triage label, never proof of traffic or a confirmed cause. Fixed windows allow 30 support calls per subject and 60 actor provisioning calls globally per minute.
+
+```sh
+curl -N -H "Authorization: Bearer $CUSTOMER_TOKEN" "http://localhost:8123/api/orders/$ORDER_ID/track"
+```
+
+## Walkthrough talking points
+
+- **Idempotency** uses a unique customer/key pair and canonical request hash. Concurrent inserts converge on one order. Different input under the same key returns 409.
+- **Queue safety** comes from committing READY and the job together. No matching runs in the order endpoint. The worker locks a due order with FOR UPDATE SKIP LOCKED, then locks an eligible rider and rechecks active orders plus unexpired reservations. Workers may skip a busy candidate. A partial unique index permits one open offer per order. Accept locks order then rider, checks capacity again and atomically updates offer, assignment and queue. Use READ COMMITTED. Load counts READY and PICKED_UP assignments.
+- **Timeout** uses database time even if the worker is down. At 30 seconds a late accept returns 409. The next pass excludes that rider for another 30 seconds. With no candidates it retries every second. Crashes roll back incomplete transactions. The durable job survives.
+- **Location** stores one row per rider. A partial GiST index narrows the search with an Earth bounding box before exact distance ranking within 5 km. Silence for 60 seconds excludes a rider without a cleanup scan. At 100 riders expect 20 writes/s. Monitor WAL, index churn and autovacuum before scaling. For a larger fleet partition by city and isolate hot coordinates from actor identity.
+- **Tracking** uses PostgreSQL LISTEN/NOTIFY locally plus five-second refresh. Hosted SSE reads once a second without session listeners. ETA assumes straight-line travel at 20 km/h via pickup with a two-minute buffer before pickup. Offline or unassigned riders have no ETA. The diagram shows relative position without road routing.
+- **Scope** includes capacity sharing and rate limiting. Route optimization and surge weighting remain future work. For sustained city traffic use permanent workers, a dedicated stream gateway, a load-tested database and real identity and payment services.
+
+## Verification
+
+With the server running and the same environment loaded, run these separately on an isolated database. Tests create synthetic records. The offline test backdates its own rider in PostgreSQL.
+
+```sh
+python -m pytest -q
+python simulate.py
+ORDERS=300 python simulate.py
+```
+
+The suite waits through a real offer expiry. The simulator creates 100 moving riders, submits 200 orders by default, races two accepts per offer, checks for exactly one success, tracks peak active load, completes deliveries and checks ownership. Set BASE_URL to target a different server without a trailing slash. The burst test does not measure a full day of traffic.

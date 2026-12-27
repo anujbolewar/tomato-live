@@ -1,0 +1,17 @@
+{
+  "name": "tomato-live",
+  "version": "1.0.0",
+  "description": "",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anujbolewar/tomato-live.git"
+  },
+  "homepage": "https://github.com/anujbolewar/tomato-live#readme",
+  "dependencies": {
+    "pg": "^8.23.1"
+  },
+  "private": true,
+  "scripts": {
+    "test": "node --check frontend/track.js"
+  }
+}

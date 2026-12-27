@@ -224,8 +224,16 @@ def test_rate_limit():
 
 
 def test_shared_route():
+    # Two workers see both jobs as soon as the one rider comes online.
+    # Distinct latitudes isolate each repetition from still-online riders.
+    offset = random.uniform(-35, 30)
+    for lat in range(5):
+        check_shared_route(offset + lat)
+
+
+def check_shared_route(lat):
     with httpx.Client(base_url=URL, timeout=18) as c:
-        near = {"lat": random.uniform(-30, 30), "lng": -95.0}
+        near = {"lat": lat, "lng": -95.0}
         group = result(
             c.post(
                 "/eval/actors",

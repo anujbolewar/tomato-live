@@ -87,7 +87,7 @@ $$;
 CREATE OR REPLACE FUNCTION dispatch_one(radius integer) RETURNS boolean LANGUAGE plpgsql AS $$
 DECLARE job record; candidate record; slots integer; deadline timestamptz;
  pressure record; surge boolean; reach int; plan jsonb; chosen record; best float8;
- score float8; chosen_plan jsonb; used int; other_id text;
+ score float8; chosen_plan jsonb; used int; other_id text; scored_load int; scored_peer text;
 BEGIN
  SELECT o.id,r.lat,r.lng,extract(epoch FROM now()-o.changed)::int age_s INTO job
  FROM jobs j JOIN orders o ON o.id=j.order_id JOIN actors r ON r.id=o.restaurant_id
@@ -115,6 +115,7 @@ BEGIN
      SELECT id FROM orders WHERE rider_id=candidate.id AND status IN ('READY','PICKED_UP')
      UNION ALL SELECT order_id FROM offers WHERE rider_id=candidate.id AND state='OPEN' AND expires_at>clock_timestamp()
    ) loads;
+   IF used>=candidate.capacity THEN CONTINUE; END IF;
    plan:=NULL;
    IF used=1 AND EXISTS(SELECT FROM orders WHERE id=other_id AND status='READY') THEN
      plan:=pair_plan(candidate.id,other_id,job.id);
@@ -127,13 +128,27 @@ BEGIN
      WHEN used>0 THEN 500 ELSE 0 END;
    IF best IS NULL OR score<best THEN
      chosen:=candidate; chosen_plan:=plan; best:=score;
+     scored_load:=used; scored_peer:=other_id;
    END IF;
  END LOOP;
  IF best IS NOT NULL THEN
    SELECT capacity INTO slots FROM actors WHERE id=chosen.id AND seen>clock_timestamp()-interval '60 seconds' FOR UPDATE SKIP LOCKED;
-   IF FOUND AND slots > (SELECT count(*) FROM orders WHERE rider_id=chosen.id AND status IN ('READY','PICKED_UP'))
-     + (SELECT count(*) FROM offers WHERE rider_id=chosen.id AND state='OPEN' AND expires_at>clock_timestamp())
-   THEN
+   -- Ranking is optimistic. A concurrent reservation may fit capacity but
+   -- invalidate the selected itinerary. Read again after taking the rider lock.
+   IF NOT FOUND THEN
+     UPDATE jobs SET due=clock_timestamp()+interval '100 milliseconds' WHERE order_id=job.id;
+     RETURN true;
+   END IF;
+   SELECT count(*),min(id) INTO used,other_id FROM (
+     SELECT id FROM orders WHERE rider_id=chosen.id AND status IN ('READY','PICKED_UP')
+     UNION ALL SELECT order_id FROM offers WHERE rider_id=chosen.id AND state='OPEN' AND expires_at>clock_timestamp()
+   ) loads;
+   IF used<>scored_load OR other_id IS DISTINCT FROM scored_peer
+     OR (chosen_plan IS NOT NULL AND NOT EXISTS (SELECT FROM orders WHERE id=other_id AND status='READY')) THEN
+     UPDATE jobs SET due=clock_timestamp()+interval '100 milliseconds' WHERE order_id=job.id;
+     RETURN true;
+   END IF;
+   IF slots>used THEN
      deadline:=clock_timestamp()+interval '30 seconds';
      INSERT INTO offers(offer_id,order_id,rider_id,expires_at,state,decision)
      VALUES(gen_random_uuid()::text,job.id,chosen.id,deadline,'OPEN',

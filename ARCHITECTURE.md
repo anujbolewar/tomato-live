@@ -37,7 +37,7 @@ See [schema.sql](app/schema.sql) for the constraints and indexes. All times used
 ## What happens under contention?
 
 1. A worker locks a due order with `FOR UPDATE SKIP LOCKED`. It expires any elapsed offer and ranks up to 16 eligible candidates by distance from pickup. Locked riders can be skipped.
-2. Under a rider row lock, the worker checks freshness and recomputes assigned READY and PICKED_UP orders plus unexpired offers. An OPEN offer reserves a slot. The job becomes due again at the 30-second deadline.
+2. After ranking, the worker locks the rider and checks freshness. It retries after 100 ms if the load or paired order changed while scoring. It recomputes assigned READY and PICKED_UP orders plus unexpired offers. An OPEN offer reserves a slot. The job becomes due again at the 30-second deadline.
 3. [Acceptance](app/dispatch.py) locks the order first and rider second. Under READ COMMITTED it checks active load again, conditionally closes the still-valid offer, sets the single rider reference and removes the job in one transaction. A competing request sees the existing assignment and returns 409. A failed transaction rolls back.
 4. Late accepts fail the database deadline check even before the worker notices. On retry, recently attempted riders are excluded for another 30 seconds after expiry. Without a candidate the job retries after one second. Cancellation closes open offers and removes the job. Both cancellation and delivery remove an order from active load.
 
